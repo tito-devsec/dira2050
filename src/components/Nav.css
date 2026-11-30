@@ -1,0 +1,430 @@
+/*
+ * Desktop: the nav is a 59.5rem white pill. When a menu opens, the pill's
+ * background widens to the full 84rem panel width and a separate white panel
+ * drops 0.75rem below it (as on the inspo site).
+ */
+.nav {
+  --bar-max: 64rem;
+  --wrap-max: 84rem;
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 100;
+  padding: 1rem 2.5rem 0;
+  pointer-events: none;
+}
+
+.nav__backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(16, 32, 26, 0.4);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.45s cubic-bezier(0.33, 1, 0.68, 1),
+    visibility 0.45s;
+  pointer-events: auto;
+}
+.nav.is-dd-open .nav__backdrop,
+.nav.is-mobile-open .nav__backdrop {
+  opacity: 1;
+  visibility: visible;
+}
+
+.nav__wrap {
+  position: relative;
+  max-width: var(--wrap-max);
+  margin: 0 auto;
+}
+
+/* the white pill background — widens when a menu is open */
+.nav__bg {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: max(0px, calc((100% - var(--bar-max)) / 2));
+  right: max(0px, calc((100% - var(--bar-max)) / 2));
+  background: var(--white);
+  border: 1px solid var(--ink-10);
+  border-radius: var(--r-xl);
+  pointer-events: auto;
+  transition:
+    left 0.5s var(--ease-out),
+    right 0.5s var(--ease-out);
+}
+.nav.is-dd-open .nav__bg {
+  left: 0;
+  right: 0;
+}
+
+.nav__bar {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  max-width: var(--bar-max);
+  min-height: 4.35rem;
+  margin: 0 auto;
+  padding: 0.6rem 1rem;
+  pointer-events: auto;
+}
+
+.nav__group {
+  display: flex;
+  align-items: center;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nav__group--right {
+  justify-content: flex-end;
+}
+
+.nav__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.5rem 0.65rem;
+  font-size: 1.0625rem;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.nav__label {
+  position: relative;
+}
+.nav__label::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -0.125rem;
+  height: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.3s var(--ease-out);
+}
+.nav__link:hover .nav__label::after,
+.nav__link[aria-expanded="true"] .nav__label::after {
+  transform: scaleX(1);
+}
+.nav__chev {
+  transition: transform 0.45s var(--ease-out);
+}
+.nav__link[aria-expanded="true"] .nav__chev {
+  transform: rotate(180deg);
+}
+.nav__group--right .btn {
+  margin-left: 0.5rem;
+}
+
+.nav__logo {
+  padding: 0 1.25rem;
+}
+.nav__logo .logo__word {
+  font-size: 1.7rem;
+}
+
+/* ---------- mega panel ---------- */
+
+.nav__dd-wrap {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  padding-top: 0.75rem; /* hover bridge between pill and panel */
+  pointer-events: none;
+}
+.nav.is-dd-open .nav__dd-wrap {
+  pointer-events: auto;
+}
+.nav__dd {
+  position: relative;
+  height: 0;
+  overflow: hidden;
+  border-radius: var(--r-xl);
+  background: var(--white);
+}
+
+.nav__panel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+  padding: 1.5rem 3rem 3rem;
+  opacity: 0;
+  visibility: hidden;
+}
+
+.nav__panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid rgba(16, 32, 26, 0.3);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+.nav__panel-head svg {
+  transition: transform 0.45s var(--ease-out);
+}
+.nav__panel-head:hover svg {
+  transform: translateX(0.3rem);
+}
+
+.nav__cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nav__card {
+  display: block;
+}
+.nav__card-img {
+  display: block;
+  aspect-ratio: 3 / 2;
+  margin-bottom: 1.25rem;
+  border-radius: 1rem;
+  overflow: hidden;
+  background: var(--paper);
+}
+.nav__card-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 1s var(--ease-out);
+}
+.nav__card:hover .nav__card-img img {
+  transform: scale(1.06);
+}
+.nav__card-title {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+.nav__card-desc {
+  display: block;
+  margin-top: 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--ink-60);
+}
+
+/* ---------- burger + mobile ---------- */
+
+.nav__burger,
+.nav__mobile {
+  display: none;
+}
+
+@media (max-width: 1140px) and (min-width: 992px) {
+  .nav {
+    padding-inline: 1.25rem;
+  }
+  .nav__link {
+    padding-inline: 0.45rem;
+    font-size: 1rem;
+  }
+  .nav__logo {
+    padding: 0 0.75rem;
+  }
+  .nav__logo .logo__word {
+    font-size: 1.45rem;
+  }
+  .nav__panel {
+    padding-inline: 2rem;
+  }
+}
+
+@media (max-width: 991px) {
+  .nav {
+    padding: 0.75rem 0.75rem 0;
+  }
+  .nav__bar {
+    grid-template-columns: 1fr auto;
+    max-width: none;
+    min-height: 4rem;
+    padding: 0.55rem 0.55rem 0.55rem 1rem;
+  }
+  .nav__bg {
+    left: 0;
+    right: 0;
+    bottom: auto;
+    height: 100%;
+  }
+  .nav__group,
+  .nav__dd-wrap {
+    display: none;
+  }
+  .nav__logo {
+    justify-self: start;
+    padding: 0;
+  }
+  .nav__logo .logo__word {
+    font-size: 1.45rem;
+  }
+  .nav__burger {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.9rem;
+    height: 2.9rem;
+    border-radius: var(--r-s);
+    background: var(--yellow);
+  }
+  .nav__burger span {
+    position: absolute;
+    width: 1.15rem;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--ink);
+    transition: transform 0.55s var(--ease-out);
+  }
+  .nav__burger span:first-child {
+    transform: translateY(-4px);
+  }
+  .nav__burger span:last-child {
+    transform: translateY(4px);
+  }
+  .nav.is-mobile-open .nav__burger span:first-child {
+    transform: rotate(45deg);
+  }
+  .nav.is-mobile-open .nav__burger span:last-child {
+    transform: rotate(-45deg);
+  }
+
+  .nav__mobile {
+    position: absolute;
+    top: 4rem;
+    left: 0;
+    right: 0;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 2rem;
+    height: calc(100dvh - 4rem - 1.5rem);
+    padding: 0.75rem 1.25rem 1.5rem;
+    overflow-y: auto;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: auto;
+  }
+  .nav__m-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .nav__m-list > li {
+    border-bottom: 1px solid var(--ink-10);
+  }
+  .nav__m-clip {
+    overflow: hidden;
+  }
+  .nav__m-link {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    padding: 0.85rem 0;
+    font-size: 1.9rem;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+    text-align: left;
+  }
+  .nav__m-group.is-open .nav__chev {
+    transform: rotate(180deg);
+  }
+  .nav__m-sub {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.5s var(--ease-out);
+  }
+  .nav__m-group.is-open .nav__m-sub {
+    grid-template-rows: 1fr;
+  }
+  .nav__m-sub > ul {
+    min-height: 0;
+    overflow: hidden;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .nav__m-sub li:last-child {
+    padding-bottom: 0.9rem;
+  }
+  .nav__m-sub a {
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    padding: 0.45rem 0;
+    font-size: 1.1rem;
+    color: var(--ink-80);
+  }
+  .nav__m-sub img {
+    width: 3.4rem;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    border-radius: 0.6rem;
+  }
+  .nav__m-cta .btn {
+    width: 100%;
+  }
+}
+
+/* ---------- announcement strip ---------- */
+
+.nav__banner {
+  display: block;
+  max-width: var(--bar-max);
+  margin: 0.75rem auto 0;
+  border-radius: 0.45rem;
+  background: var(--mint);
+  color: var(--green-dark);
+  overflow: hidden;
+  pointer-events: auto;
+  transition:
+    background 0.35s var(--ease-out),
+    color 0.35s var(--ease-out),
+    opacity 0.45s var(--ease-out),
+    transform 0.45s var(--ease-out),
+    visibility 0.45s;
+}
+.nav__banner:hover {
+  background: var(--sky);
+  color: var(--blue-dark);
+}
+.nav__banner .marquee {
+  --gap: 2rem;
+  padding-block: 0.3rem;
+}
+.nav__banner-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 2rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.nav.is-scrolled .nav__banner,
+.nav.is-dd-open .nav__banner,
+.nav.is-mobile-open .nav__banner {
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-0.75rem);
+  pointer-events: none;
+}

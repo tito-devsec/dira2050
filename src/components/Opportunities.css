@@ -1,0 +1,298 @@
+.opps {
+  background: var(--white);
+}
+
+.opps__grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  margin-top: clamp(3.5rem, 6vw, 5rem);
+  align-items: start;
+}
+.opps__col {
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+.ocard {
+  position: relative;
+  height: var(--h, 36rem);
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  isolation: isolate;
+  color: var(--white);
+  outline: none;
+  background: var(--ink);
+}
+.ocard__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.01);
+  transition: transform 1.4s var(--ease-out);
+}
+.ocard__shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(0, 0, 0, 0.42) 0%, rgba(0, 0, 0, 0) 38%),
+    linear-gradient(0deg, rgba(0, 0, 0, 0.45) 0%, rgba(0, 0, 0, 0) 30%);
+}
+.ocard__blur {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.22);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+  opacity: 0;
+  transition: opacity 0.6s var(--ease-out);
+}
+.ocard__content {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1.5rem;
+  padding: 2.1rem 2.25rem;
+}
+.ocard__titles {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.9rem;
+}
+.ocard__icon {
+  display: grid;
+  place-items: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 0.75rem;
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.3);
+}
+.ocard__title {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 800;
+  font-size: clamp(1.9rem, 3vw, 2.6rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  max-width: 11ch;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.25);
+}
+.ocard__stats {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1rem;
+  max-width: 15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: right;
+}
+.ocard__stats li {
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 0.5s var(--ease-out),
+    transform 0.6s var(--ease-out);
+  transition-delay: calc(var(--k) * 0.07s);
+}
+.ocard__stats b {
+  font-size: 1.3rem;
+  font-weight: 720;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+.ocard__stats span {
+  font-size: 0.92rem;
+  line-height: 1.3;
+  opacity: 0.92;
+}
+.ocard__tags {
+  position: absolute;
+  left: 1.5rem;
+  right: 1.5rem;
+  bottom: 1.5rem;
+  z-index: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ocard__tags li {
+  padding: 0.4rem 0.75rem;
+  border-radius: 0.65rem;
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28);
+  font-size: 1rem;
+}
+
+.ocard__stats li.ocard__src span {
+  font-size: 0.78rem;
+  opacity: 0.8;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.ocard:hover .ocard__img,
+.ocard:focus-visible .ocard__img {
+  transform: scale(1.07);
+}
+.ocard:hover .ocard__blur,
+.ocard:focus-visible .ocard__blur {
+  opacity: 1;
+}
+.ocard:hover .ocard__stats li,
+.ocard:focus-visible .ocard__stats li {
+  opacity: 1;
+  transform: none;
+}
+.ocard:focus-visible {
+  box-shadow: 0 0 0 3px var(--blue);
+}
+
+/* ---------- programmes ---------- */
+
+.programs {
+  margin-top: clamp(4.5rem, 8vw, 7rem);
+}
+.programs__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1.5rem 4rem;
+}
+.programs__head .h3 {
+  max-width: 20ch;
+}
+.programs__head p {
+  max-width: 28rem;
+  font-size: 1rem;
+}
+.programs__list {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+  margin: 2.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.programs__list > li {
+  display: flex;
+}
+.program {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 1.5rem;
+  border-radius: var(--r-xl);
+  background: var(--paper);
+  transition:
+    background 0.4s var(--ease-out),
+    transform 0.6s var(--ease-out);
+}
+.program:hover {
+  background: var(--yellow);
+  transform: translateY(-4px);
+}
+.program__kind {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.3rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.program__name {
+  font-size: 1.3rem;
+  line-height: 1.15;
+  font-weight: 720;
+  letter-spacing: -0.03em;
+}
+.program__text {
+  flex: 1;
+  font-size: 1rem;
+  line-height: 1.45;
+  color: var(--ink-80);
+}
+.program__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+/* touch screens have no hover: keep the highlights visible */
+@media (hover: none) {
+  .ocard__stats li {
+    opacity: 1;
+    transform: none;
+  }
+  .ocard__blur {
+    opacity: 0.7;
+  }
+}
+
+@media (max-width: 991px) {
+  .opps__grid {
+    grid-template-columns: 1fr;
+  }
+  .ocard {
+    height: 32rem;
+  }
+  .ocard__content {
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 1.6rem 1.5rem 5.25rem;
+  }
+  .ocard__stats {
+    align-items: flex-start;
+    max-width: none;
+    text-align: left;
+    gap: 0.7rem;
+  }
+  .ocard__stats li {
+    opacity: 1;
+    transform: none;
+  }
+  .ocard__stats b {
+    font-size: 1.15rem;
+  }
+  .ocard__blur {
+    display: none;
+  }
+  .ocard__shade {
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0.2) 40%, rgba(0, 0, 0, 0.72) 100%);
+  }
+  .programs__head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .programs__list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 640px) {
+  .programs__list {
+    grid-template-columns: 1fr;
+  }
+}

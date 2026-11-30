@@ -1,0 +1,371 @@
+/* =========================================================
+   Sauti 2050 — design tokens & base styles
+   Palette: Tanzania flag colours (yellow, green, blue, black)
+   mapped onto a broworks-style colour-blocked layout.
+   ========================================================= */
+
+:root {
+  --yellow: #ffe45c;
+  --yellow-deep: #f6cf1d;
+  --ink: #10201a;
+  --ink-2: #1b3128;
+  --ink-3: #2e5143;
+  --ink-80: rgba(16, 32, 26, 0.8);
+  --ink-60: rgba(16, 32, 26, 0.6);
+  --ink-40: rgba(16, 32, 26, 0.4);
+  --ink-10: rgba(16, 32, 26, 0.1);
+  --ink-5: rgba(16, 32, 26, 0.05);
+  --mint: #d5f2dd;
+  --mint-2: #bfe9cb;
+  --green: #1eb53a;
+  --green-dark: #0c6a35;
+  --sky: #d3eaf7;
+  --sky-2: #bcdff2;
+  --blue: #00a3dd;
+  --blue-dark: #0b5a87;
+  --paper: #f7f6f1;
+  --white: #ffffff;
+
+  --font-sans: "Bricolage Grotesque Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --font-serif: "Fraunces Variable", Georgia, "Times New Roman", serif;
+
+  --r-xs: 0.75rem;
+  --r-s: 0.875rem;
+  --r-m: 1.125rem;
+  --r-xl: 1.5rem;
+  --r-l: 2.25rem;
+
+  --ease-out: cubic-bezier(0.625, 0.05, 0, 1);
+  --ease-in: cubic-bezier(0.625, 0, 0.875, 0);
+
+  --pad: clamp(1.25rem, 4vw, 3rem);
+  --container: 84rem;
+  --section-y: clamp(5rem, 9vw, 8.5rem);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 7rem;
+}
+
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+
+body {
+  margin: 0;
+  background: var(--white);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 1.125rem;
+  line-height: 1.5;
+  font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: 0;
+  padding: 0;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+::selection {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- layout ---------- */
+
+/* everything after the hero scrolls over the pinned hero */
+.cover {
+  position: relative;
+  z-index: 1;
+  background: var(--white);
+}
+
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: -5rem;
+  z-index: 300;
+  padding: 0.75rem 1.1rem;
+  border-radius: var(--r-xs);
+  background: var(--ink);
+  color: var(--white);
+  transition: top 0.3s var(--ease-out);
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--pad);
+}
+
+.section {
+  position: relative;
+  padding-block: var(--section-y);
+}
+
+/* ---------- type ---------- */
+
+.eyebrow {
+  display: inline-block;
+  font-size: 1.0625rem;
+  line-height: 1.3;
+  text-transform: uppercase;
+  letter-spacing: 0.01em;
+}
+
+.display {
+  font-size: clamp(2.9rem, 7vw, 6.4rem);
+  line-height: 0.98;
+  font-weight: 760;
+  letter-spacing: -0.045em;
+  font-stretch: 96%;
+}
+
+.h2 {
+  font-size: clamp(2.4rem, 5vw, 4.6rem);
+  line-height: 1.02;
+  font-weight: 740;
+  letter-spacing: -0.04em;
+  font-stretch: 96%;
+}
+
+.h3 {
+  font-size: clamp(1.9rem, 3.2vw, 3rem);
+  line-height: 1.06;
+  font-weight: 720;
+  letter-spacing: -0.035em;
+}
+
+.em,
+.display em,
+.h2 em,
+.h3 em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variation-settings: "SOFT" 0, "WONK" 1;
+}
+
+.lead {
+  font-size: clamp(1.125rem, 1.4vw, 1.3rem);
+  line-height: 1.5;
+}
+
+.muted {
+  color: var(--ink-60);
+}
+
+/* ---------- split-word reveal masks ---------- */
+
+.w-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0.06em 0.12em 0.16em 0.04em;
+  margin: -0.06em -0.12em -0.16em -0.04em;
+}
+.w {
+  display: inline-block;
+}
+
+/* ---------- buttons (directional circle fill) ---------- */
+
+.btn {
+  --btn-bg: var(--ink);
+  --btn-fg: var(--white);
+  --btn-fill: var(--ink-3);
+  --btn-fg-hover: var(--white);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 1.2rem 2rem;
+  border-radius: var(--r-xl);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  isolation: isolate;
+  overflow: hidden;
+  transition: transform 0.35s var(--ease-out);
+}
+.btn:active {
+  transform: scale(0.97);
+}
+.btn__circle-wrap {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  z-index: -1;
+}
+.btn__circle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  border-radius: 50%;
+  background: var(--btn-fill);
+  pointer-events: none;
+  transform: translate(-50%, -50%) scale(0) rotate(0.001deg);
+  transition: transform 0.7s var(--ease-out);
+}
+.btn__circle::before {
+  content: "";
+  display: block;
+  padding-top: 100%;
+}
+.btn__text {
+  position: relative;
+  transition: color 0.7s var(--ease-out);
+}
+.btn.is-hover .btn__text {
+  color: var(--btn-fg-hover);
+}
+.btn__icon {
+  width: 1.15em;
+  height: 1.15em;
+  flex: none;
+  transition: color 0.7s var(--ease-out);
+}
+.btn.is-hover .btn__icon {
+  color: var(--btn-fg-hover);
+}
+
+.btn--yellow {
+  --btn-bg: var(--yellow);
+  --btn-fg: var(--ink);
+  --btn-fill: var(--ink);
+  --btn-fg-hover: var(--white);
+}
+.btn--white {
+  --btn-bg: var(--white);
+  --btn-fg: var(--ink);
+  --btn-fill: var(--yellow);
+  --btn-fg-hover: var(--ink);
+}
+.btn--mint {
+  --btn-bg: var(--mint);
+  --btn-fg: var(--green-dark);
+  --btn-fill: var(--green-dark);
+  --btn-fg-hover: var(--white);
+}
+.btn--ghost {
+  --btn-bg: rgba(255, 255, 255, 0.12);
+  --btn-fg: var(--white);
+  --btn-fill: var(--white);
+  --btn-fg-hover: var(--ink);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18);
+}
+.btn--sm {
+  padding: 0.8rem 1.35rem;
+  font-size: 1rem;
+  border-radius: var(--r-m);
+}
+
+/* ---------- chips / pills ---------- */
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ---------- reduced motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

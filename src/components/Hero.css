@@ -1,0 +1,431 @@
+.hero {
+  position: relative;
+  z-index: 0;
+  overflow: hidden;
+  min-height: 100vh;
+  background: var(--yellow);
+  padding-top: clamp(9rem, 13vw, 11.25rem);
+}
+
+.hero__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.hero__eyebrow {
+  margin-bottom: 1.6rem;
+}
+
+.hero__title {
+  font-size: clamp(2.7rem, 5.35vw, 5rem);
+  line-height: 1;
+}
+
+.hero__lead {
+  max-width: 44rem;
+  margin-top: 1.75rem;
+}
+
+.hero__ctas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 2.25rem;
+}
+.hero__ctas .btn {
+  padding: 1.3rem 2.1rem;
+  font-size: 1.125rem;
+}
+
+/* ---------- radial card wheel ---------- */
+
+/*
+ * Geometry (desktop): 16 cards × 22.5°, card 23rem wide (4:3), circle radius
+ * 83.25rem — the same proportions as the inspo — which leaves ~155px between
+ * the cards' top edges and ~47px between their bottom corners.
+ */
+.hero__stage {
+  --card-w: 23rem;
+  --card-h: calc(var(--card-w) * 0.75);
+  --radius: 83.25rem;
+  position: relative;
+  height: clamp(24rem, 32vw, 29rem);
+  margin-top: clamp(2.5rem, 4vw, 3.25rem);
+}
+
+.hero__wheel {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: var(--card-w);
+  margin: 0 0 0 calc(var(--card-w) / -2);
+  padding: 0;
+  list-style: none;
+  display: grid;
+  transform-origin: 50% var(--radius);
+  will-change: transform;
+  animation:
+    wheel-spin 100s linear infinite,
+    wheel-intro 1.5s cubic-bezier(0.33, 1, 0.68, 1) both;
+}
+.hero__card {
+  grid-area: 1 / 1;
+  transform-origin: 50% var(--radius);
+  transform: rotate(calc(360deg / var(--total) * var(--i)));
+  backface-visibility: hidden;
+}
+
+@keyframes wheel-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes wheel-intro {
+  from {
+    rotate: calc(-360deg / var(--total));
+    opacity: 0;
+  }
+  to {
+    rotate: 0deg;
+    opacity: 1;
+  }
+}
+
+/* keep the wheel turning (slowly) even when the OS asks for reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .hero__wheel {
+    animation: wheel-spin 200s linear infinite !important;
+  }
+}
+
+.hero__badge {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--card-h) + 2.25rem);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.6rem 1.1rem 0.6rem 0.6rem;
+  border-radius: 999px;
+  background: var(--white);
+  box-shadow: 0 14px 30px -18px rgba(16, 32, 26, 0.45);
+  translate: -50% 0;
+}
+.hero__badge-icon {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: #25d366;
+  color: var(--white);
+}
+.hero__badge-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+  text-align: left;
+}
+.hero__badge-top {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  color: var(--ink-60);
+}
+.hero__badge strong {
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* ---------- wheel cards ---------- */
+
+.hcard {
+  position: relative;
+  width: var(--card-w);
+  aspect-ratio: 4 / 3;
+  border-radius: var(--r-xl);
+  overflow: hidden;
+  background: var(--white);
+  box-shadow: 0 30px 50px -36px rgba(16, 32, 26, 0.55);
+  font-size: 0.8rem;
+  text-align: left;
+  user-select: none;
+}
+
+.hcard--photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hcard--photo::after {
+  content: "";
+  position: absolute;
+  inset: 45% 0 0;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.5));
+}
+.hcard__label {
+  position: absolute;
+  left: 1.15rem;
+  bottom: 1rem;
+  z-index: 1;
+  color: var(--white);
+  font-size: 1.35rem;
+  font-weight: 760;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+/* WhatsApp-style mock */
+.hcard--wa {
+  display: flex;
+  flex-direction: column;
+  background: #efe7dd;
+}
+.wa__head {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.75rem 1rem;
+  background: #0b5c4b;
+  color: var(--white);
+}
+.wa__avatar {
+  display: grid;
+  place-items: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 50%;
+  background: var(--yellow);
+}
+.wa__avatar .logo {
+  color: var(--ink);
+}
+.wa__avatar .logo__mark {
+  width: 1.35rem;
+  height: 1.35rem;
+}
+.wa__avatar .logo__bar {
+  fill: var(--yellow);
+}
+.wa__who {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+.wa__who b {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.95rem;
+}
+.wa__who b svg {
+  padding: 1px;
+  border-radius: 50%;
+  background: #25d366;
+}
+.wa__who span {
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+.wa__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.85rem;
+  flex: 1;
+  background-image: radial-gradient(rgba(16, 32, 26, 0.06) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+.wa__msg {
+  max-width: 85%;
+  padding: 0.55rem 0.7rem;
+  border-radius: 0.7rem;
+  line-height: 1.35;
+  font-size: 0.82rem;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.06);
+}
+.wa__msg--out {
+  align-self: flex-end;
+  background: #d9fdd3;
+  border-top-right-radius: 0.15rem;
+}
+.wa__msg--short {
+  max-width: none;
+}
+.wa__msg--in {
+  align-self: flex-start;
+  background: var(--white);
+  border-top-left-radius: 0.15rem;
+}
+.wa__src {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  margin-top: 0.4rem;
+  font-size: 0.72rem;
+  color: var(--green-dark);
+  font-weight: 600;
+}
+.wa__msg--menu {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  max-width: 92%;
+}
+.wa__btns {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.wa__btn {
+  padding: 0.4rem;
+  border-top: 1px solid rgba(16, 32, 26, 0.08);
+  color: #0a7cff;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* tracker mock */
+.hcard--tracker,
+.hcard--poll {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 1.1rem 1.2rem;
+}
+.hcard--tracker {
+  background: var(--mint);
+}
+.hcard__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.hcard__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.3rem 0.6rem;
+  border-radius: 999px;
+  background: var(--white);
+  font-weight: 600;
+  font-size: 0.8rem;
+}
+.hcard__chip--ink {
+  background: var(--ink);
+  color: var(--white);
+}
+.hcard__muted {
+  color: var(--ink-60);
+  font-size: 0.8rem;
+}
+.tracker__chart {
+  width: 100%;
+  height: 7.4rem;
+  margin-top: 0.4rem;
+}
+.tracker__axis {
+  display: flex;
+  justify-content: space-between;
+  color: var(--ink-60);
+  font-size: 0.72rem;
+}
+.hcard__note {
+  margin-top: auto;
+  font-size: 0.78rem;
+  color: var(--green-dark);
+  font-weight: 600;
+}
+
+/* poll mock */
+.hcard--poll {
+  background: var(--sky);
+}
+.poll__q {
+  font-size: 1.05rem;
+  line-height: 1.2;
+  font-weight: 680;
+  letter-spacing: -0.02em;
+}
+.poll__bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: auto 0 0;
+  padding: 0;
+  list-style: none;
+}
+.poll__bars li {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  padding: 0.4rem 0.6rem;
+  border-radius: 0.5rem;
+  background: rgba(255, 255, 255, 0.6);
+  overflow: hidden;
+  font-size: 0.8rem;
+}
+.poll__bars li::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--v);
+  background: var(--white);
+  border-radius: inherit;
+}
+.poll__bars li > * {
+  position: relative;
+}
+
+/* tablet: 18rem cards on a 66rem circle (gaps ≈ 127px top / 42px bottom) */
+@media (max-width: 991px) {
+  .hero {
+    min-height: 0;
+  }
+  .hero__stage {
+    --card-w: 18rem;
+    --radius: 66rem;
+    height: 24rem;
+  }
+}
+
+/* phone: 14rem cards on a 50rem circle (gaps ≈ 90px top / 24px bottom) */
+@media (max-width: 767px) {
+  .hero__stage {
+    --card-w: 14rem;
+    --radius: 50rem;
+  }
+  .hcard {
+    font-size: 0.7rem;
+  }
+  .hcard__muted {
+    display: none;
+  }
+  .hcard__chip {
+    white-space: nowrap;
+  }
+  .wa__msg {
+    font-size: 0.7rem;
+  }
+  .hcard__label {
+    font-size: 1rem;
+  }
+  .tracker__chart {
+    height: 4.6rem;
+  }
+  .poll__q {
+    font-size: 0.85rem;
+  }
+  .poll__bars li {
+    padding: 0.25rem 0.45rem;
+    font-size: 0.68rem;
+  }
+  .hero__stage {
+    height: 20rem;
+  }
+}
