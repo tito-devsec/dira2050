@@ -2,7 +2,7 @@
   position: relative;
   z-index: 2;
   background: var(--white);
-  padding-block: 4.5rem 2rem;
+  padding-block: calc(4.5rem + var(--slant)) 2rem;
 }
 .sources__inner {
   display: flex;

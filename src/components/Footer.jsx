@@ -110,6 +110,7 @@ export default function Footer() {
       <div className="footer__giant" aria-hidden="true">
         sauti<em>2050</em>
       </div>
+      <div className="footer__flag" aria-hidden="true" />
     </footer>
   )
 }

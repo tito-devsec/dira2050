@@ -28,25 +28,25 @@ export const nav = {
       all: { label: 'Dira 2050 kwa ufupi', href: '#dira' },
       cards: [
         {
-          image: thumb(img.darCity, 640),
+          image: thumb(img.darCity, 760),
           title: 'Malengo makuu ya 2050',
           desc: 'Uchumi, ajira na ustawi ambao Tanzania inaulenga ifikapo 2050.',
           href: '#dira',
         },
         {
-          image: thumb(img.youthBench, 640),
+          image: thumb(img.youthBench, 760),
           title: 'Nguzo na misingi',
           desc: 'Mambo ya msingi ya kujua kuhusu Dira, kwa lugha rahisi.',
           href: '#nguzo',
         },
         {
-          image: thumb(img.dhow, 640),
+          image: thumb(img.dhow, 760),
           title: 'Sekta za kimkakati',
           desc: 'Kilimo, uchumi wa buluu, TEHAMA, nishati, utalii na sanaa.',
           href: '#fursa',
         },
         {
-          image: thumb(img.kilimanjaro, 640),
+          image: thumb(img.kilimanjaro, 760),
           title: 'Soma Dira 2050',
           desc: 'Nyaraka rasmi za Serikali — toleo kamili la Dira.',
           href: links.visionDoc,
@@ -60,25 +60,25 @@ export const nav = {
       all: { label: 'Fursa zote kwa vijana', href: '#fursa' },
       cards: [
         {
-          image: thumb(img.proPhone, 640),
+          image: thumb(img.proPhone, 760),
           title: 'Ajira',
           desc: 'Sekta zinazokua na mahali pa kutafuta nafasi za kazi.',
           href: '#fursa',
         },
         {
-          image: thumb(img.laptopMan, 640),
+          image: thumb(img.laptopMan, 760),
           title: 'Mafunzo',
           desc: 'Ufundi stadi, uanagenzi na mafunzo kazini.',
           href: '#programu',
         },
         {
-          image: thumb(img.bananas, 640),
+          image: thumb(img.bananas, 760),
           title: 'Mitaji na mikopo',
           desc: 'Mikopo na mifuko ya uwezeshaji wa vijana.',
           href: '#programu',
         },
         {
-          image: thumb(img.groupLaptops, 640),
+          image: thumb(img.groupLaptops, 760),
           title: 'Ubunifu na TEHAMA',
           desc: 'Vituo vya ubunifu na uchumi wa kidijitali.',
           href: '#programu',
@@ -91,25 +91,25 @@ export const nav = {
       all: { label: 'Huduma zote za Sauti 2050', href: '#huduma' },
       cards: [
         {
-          image: thumb(img.gradPhone, 640),
+          image: thumb(img.gradPhone, 760),
           title: 'Dira AI',
           desc: 'Maswali na majibu kwa Kiswahili rahisi, yenye chanzo rasmi.',
           href: '#dira-ai',
         },
         {
-          image: thumb(img.solarRural, 640),
+          image: thumb(img.solarRural, 760),
           title: 'Dira Tracker',
           desc: 'Michoro ya maendeleo ya sekta za kimkakati.',
           href: '#fursa',
         },
         {
-          image: thumb(img.youthPark, 640),
+          image: thumb(img.youthPark, 760),
           title: 'Sauti Yangu',
           desc: 'Kura ya wiki na matokeo ya jumla ya mkoa wako.',
           href: '#toa-sauti',
         },
         {
-          image: thumb(img.womanLaptop, 640),
+          image: thumb(img.womanLaptop, 760),
           title: 'Jinsi inavyofanya kazi',
           desc: 'Kutoka “Habari” hadi jibu lenye chanzo, ndani ya sekunde.',
           href: '#jinsi',
@@ -223,8 +223,8 @@ export const trail = {
   lead: 'Kila kitu kinatokea ndani ya chat moja ya WhatsApp: uliza maswali kuhusu Dira 2050, fuatilia maendeleo ya sekta, na piga kura ya wiki — bila kubadilisha programu.',
   cta: 'Fungua WhatsApp',
   services: [
-    { name: 'Dira AI', text: 'Maswali na majibu', icon: 'chat', tone: 'sky', href: '#dira-ai' },
-    { name: 'Dira Tracker', text: 'Maendeleo ya sekta', icon: 'chart', tone: 'mint', href: '#fursa' },
+    { name: 'Dira AI', text: 'Maswali na majibu', icon: 'chat', tone: 'blue', href: '#dira-ai' },
+    { name: 'Dira Tracker', text: 'Maendeleo ya sekta', icon: 'chart', tone: 'green', href: '#fursa' },
     { name: 'Sauti Yangu', text: 'Kura ya wiki', icon: 'vote', tone: 'yellow', href: '#toa-sauti' },
   ],
   images: [

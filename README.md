@@ -8,6 +8,22 @@ The layout and motion are inspired by the structure of broworks.net (colour-bloc
 grotesk + italic-serif headlines, card wheel, odometer stats, cursor image trail). All copy,
 imagery, branding and code are original to this project.
 
+## Colours
+
+White plus the four colours of the Tanzania flag, used in the flag's own order down the page:
+
+| Colour | Hex | Used for |
+| --- | --- | --- |
+| Green | `#1EB53A` | Hero, primary "Wasiliana" button, step 1 card |
+| Yellow | `#FCD116` | Thin diagonal stripes between every colour block, figures, highlights |
+| Black | `#000000` | The Dira 2050 band, FAQ, footer, primary buttons |
+| Blue | `#00A3DD` | Dira AI section, step 4 card |
+| White | `#FFFFFF` | Base for all content sections and cards |
+
+Colour blocks meet on a diagonal (lower-left to upper-right, like the flag) with a yellow stripe
+along the edge — see `.flag-edge` in `src/styles/global.css`. Text on green, yellow and blue is
+black, because white text on those colours fails contrast; text on black is white with yellow accents.
+
 ## Stack
 
 - React 19 + Vite

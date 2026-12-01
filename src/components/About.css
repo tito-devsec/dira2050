@@ -33,11 +33,11 @@
   gap: 0.45rem;
   padding: 0.5rem 0.9rem;
   border-radius: 999px;
-  background: var(--paper);
+  background: var(--gray);
   font-size: 0.98rem;
 }
 .about__facts svg {
-  color: var(--green-dark);
+  color: var(--ink);
 }
 
 .about__cards {

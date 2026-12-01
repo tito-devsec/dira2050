@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import SplitHeading from './ui/SplitHeading'
 import Button from './ui/Button'
 import Icon from './ui/Icon'
-import ArcEdge from './ui/ArcEdge'
 import Logo from './ui/Logo'
 import { ai, site } from '../data/content'
 import { reducedMotion } from '../lib/motion'
@@ -10,8 +9,7 @@ import './DiraAI.css'
 
 export default function DiraAI() {
   return (
-    <section className="ai section" id="dira-ai">
-      <ArcEdge mode="reveal" color="var(--yellow)" />
+    <section className="ai section flag-edge" id="dira-ai">
       <div className="container ai__grid">
         <div className="ai__text">
           <span className="eyebrow" data-reveal>
@@ -38,7 +36,6 @@ export default function DiraAI() {
           <ChatDemo />
         </div>
       </div>
-      <ArcEdge mode="cover" color="var(--ink)" />
     </section>
   )
 }

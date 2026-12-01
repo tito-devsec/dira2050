@@ -3,7 +3,7 @@
   z-index: 2;
   overflow: hidden;
   padding-block: clamp(7rem, 12vw, 10rem);
-  background: var(--ink);
+  background: var(--black);
   color: var(--white);
 }
 .contact__media {
@@ -23,8 +23,8 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgba(16, 32, 26, 0.88) 0%, rgba(16, 32, 26, 0.55) 55%, rgba(16, 32, 26, 0.35) 100%),
-    linear-gradient(0deg, rgba(16, 32, 26, 0.9) 0%, rgba(16, 32, 26, 0) 40%);
+    linear-gradient(90deg, rgba(11, 11, 11, 0.88) 0%, rgba(11, 11, 11, 0.55) 55%, rgba(11, 11, 11, 0.35) 100%),
+    linear-gradient(0deg, rgba(11, 11, 11, 0.9) 0%, rgba(11, 11, 11, 0) 40%);
 }
 
 .contact__grid {
@@ -126,7 +126,7 @@
   padding: 0.85rem 1rem;
   border: 1px solid transparent;
   border-radius: var(--r-s);
-  background: var(--paper);
+  background: var(--gray);
   font-size: 1rem;
   font-weight: 400;
   transition:
@@ -164,8 +164,8 @@
   width: 3.75rem;
   height: 3.75rem;
   border-radius: 50%;
-  background: var(--mint);
-  color: var(--green-dark);
+  background: var(--green);
+  color: var(--ink);
 }
 .cform__done h3 {
   font-size: 2rem;

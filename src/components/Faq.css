@@ -1,8 +1,8 @@
 .faq {
   --faq-dur: 0.6s;
-  background: var(--ink);
+  background: var(--black);
   color: var(--white);
-  padding-block: clamp(6rem, 10vw, 9rem);
+  padding-block: calc(clamp(5rem, 8vw, 7rem) + var(--slant)) clamp(6rem, 10vw, 9rem);
 }
 .faq__head {
   display: flex;
@@ -27,12 +27,12 @@
 }
 .faq__item {
   border-radius: var(--r-xl);
-  background: var(--ink-2);
+  background: var(--dark-2);
   transition: background 0.4s var(--ease-out);
 }
 .faq__item:hover,
 .faq__item.is-open {
-  background: #213a2f;
+  background: var(--dark-3);
 }
 .faq__q {
   display: flex;

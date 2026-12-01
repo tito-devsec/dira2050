@@ -2,14 +2,12 @@ import { useState } from 'react'
 import SplitHeading from './ui/SplitHeading'
 import Button from './ui/Button'
 import Icon from './ui/Icon'
-import ArcEdge from './ui/ArcEdge'
 import { voice, site } from '../data/content'
 import './ToaSauti.css'
 
 export default function ToaSauti() {
   return (
     <section className="voice section" id="toa-sauti">
-      <ArcEdge mode="reveal" color="var(--white)" />
       <div className="container voice__grid">
         <div className="voice__text">
           <span className="eyebrow" data-reveal>

@@ -6,7 +6,7 @@ import './Sources.css'
 /* "Trusted by" strip → the official documents Sauti's answers come from. */
 export default function Sources() {
   return (
-    <section className="sources" aria-label={sources.heading}>
+    <section className="sources flag-edge" aria-label={sources.heading}>
       <div className="container sources__inner">
         <p className="sources__heading" data-reveal>
           {sources.heading}

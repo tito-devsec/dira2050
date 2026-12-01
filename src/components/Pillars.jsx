@@ -7,7 +7,7 @@ import './Pillars.css'
 /* Testimonial-style endless card strip → "what to know about Dira 2050". */
 export default function Pillars() {
   return (
-    <section className="pillars section" id="nguzo">
+    <section className="pillars section flag-edge" id="nguzo">
       <div className="container pillars__head">
         <span className="eyebrow" data-reveal>
           {pillars.eyebrow}

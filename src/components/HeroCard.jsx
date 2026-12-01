@@ -63,16 +63,16 @@ export default function HeroCard({ card, eager }) {
         <svg className="tracker__chart" viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true">
           <defs>
             <linearGradient id="trk" x1="0" x2="0" y1="0" y2="1">
-              <stop offset="0" stopColor="#1eb53a" stopOpacity=".35" />
-              <stop offset="1" stopColor="#1eb53a" stopOpacity="0" />
+              <stop offset="0" stopColor="#000000" stopOpacity=".18" />
+              <stop offset="1" stopColor="#000000" stopOpacity="0" />
             </linearGradient>
           </defs>
           {[30, 60, 90].map((y) => (
-            <line key={y} x1="0" x2="300" y1={y} y2={y} stroke="rgba(16,32,26,.08)" />
+            <line key={y} x1="0" x2="300" y1={y} y2={y} stroke="rgba(0,0,0,.12)" />
           ))}
           <path d="M0 104 C40 100 60 92 90 86 S150 70 180 58 S240 30 300 14 L300 120 L0 120Z" fill="url(#trk)" />
-          <path d="M0 104 C40 100 60 92 90 86 S150 70 180 58 S240 30 300 14" fill="none" stroke="#0c6a35" strokeWidth="3" />
-          <circle cx="180" cy="58" r="5" fill="#fff" stroke="#0c6a35" strokeWidth="3" />
+          <path d="M0 104 C40 100 60 92 90 86 S150 70 180 58 S240 30 300 14" fill="none" stroke="#0b0b0b" strokeWidth="3" />
+          <circle cx="180" cy="58" r="5" fill="#fff" stroke="#0b0b0b" strokeWidth="3" />
         </svg>
         <div className="tracker__axis">
           <span>2025</span>

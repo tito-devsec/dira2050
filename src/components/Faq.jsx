@@ -11,7 +11,7 @@ export default function Faq() {
   const cols = [faq.items.slice(0, half), faq.items.slice(half)]
 
   return (
-    <section className="faq section" id="maswali">
+    <section className="faq section flag-edge" id="maswali">
       <div className="container">
         <header className="faq__head">
           <span className="eyebrow" data-reveal>

@@ -61,7 +61,7 @@ export const pillars = {
   cards: [
     {
       icon: 'sparkle',
-      tone: 'yellow',
+      tone: 'green',
       title: 'Kauli ya Dira',
       sub: 'Taifa tunalolijenga',
       text: '“Taifa Jumuishi Lenye Ustawi, Haki na Linalojitegemea” — nchi ya uchumi wa viwanda, ya kipato cha kati ngazi ya juu ifikapo 2050.',
@@ -69,7 +69,7 @@ export const pillars = {
     },
     {
       icon: 'shield',
-      tone: 'ink',
+      tone: 'yellow',
       title: 'Msingi mkuu',
       sub: 'Utawala, amani, usalama na utulivu',
       text: 'Utawala bora na haki, Serikali za Mitaa imara, utumishi wa umma unaowajibika, pamoja na amani, usalama na utulivu.',
@@ -77,7 +77,7 @@ export const pillars = {
     },
     {
       icon: 'trend',
-      tone: 'mint',
+      tone: 'black',
       title: 'Nguzo ya kwanza',
       sub: 'Uchumi Imara, Jumuishi na Shindani',
       text: 'Kuifanya Tanzania kinara wa uchumi Afrika Mashariki kupitia uchumi tulivu, mazingira wezeshi ya biashara na sekta binafsi imara.',
@@ -85,7 +85,7 @@ export const pillars = {
     },
     {
       icon: 'users',
-      tone: 'sky',
+      tone: 'blue',
       title: 'Nguzo ya pili',
       sub: 'Uwezo wa Watu na Maendeleo ya Jamii',
       text: 'Elimu bora yenye msisitizo wa sayansi, teknolojia, uhandisi na hisabati; afya kwa wote; maji safi na nguvukazi yenye ujuzi.',
@@ -93,7 +93,7 @@ export const pillars = {
     },
     {
       icon: 'leaf',
-      tone: 'mint',
+      tone: 'green',
       title: 'Nguzo ya tatu',
       sub: 'Uhifadhi wa Mazingira na Ustahimilivu wa Tabianchi',
       text: 'Kulinda bioanuai, ardhioevu na vyanzo vya maji, kudhibiti uchafuzi na kujenga uhimilivu dhidi ya mabadiliko ya tabianchi.',
@@ -109,7 +109,7 @@ export const pillars = {
     },
     {
       icon: 'book',
-      tone: 'sky',
+      tone: 'black',
       title: 'Misingi mitano',
       sub: 'Maadili yanayoongoza Dira',
       text: 'Demokrasia, haki na uhuru; utu; amani na umoja; utajiri na rasilimali asilia; na utamaduni na maadili ya taifa.',
@@ -117,7 +117,7 @@ export const pillars = {
     },
     {
       icon: 'chart',
-      tone: 'sky',
+      tone: 'blue',
       title: 'Utekelezaji',
       sub: 'Kutoka mpango hadi matokeo',
       text: 'Mpango elekezi wa miaka 25 utaongoza mipango ya miaka mitano na ya kila mwaka, chini ya uratibu wa Tume ya Taifa ya Mipango.',
@@ -125,7 +125,7 @@ export const pillars = {
     },
     {
       icon: 'chat',
-      tone: 'yellow',
+      tone: 'green',
       title: 'Sauti za Watanzania',
       sub: 'Chimbuko la Dira',
       text: 'Maoni yalikusanywa kwa tafiti za kaya, mahojiano kwa simu, mifumo ya mtandaoni, USSD, semina na mikutano ya hadhara.',
@@ -133,7 +133,7 @@ export const pillars = {
     },
     {
       icon: 'users',
-      tone: 'mint',
+      tone: 'yellow',
       title: 'Vijana ni hazina',
       sub: 'Nguvukazi ya taifa',
       text: 'Zaidi ya asilimia 76 ya Watanzania wako chini ya miaka 36. Dira inaitaja idadi kubwa ya vijana kuwa hazina kubwa ya nchi.',
@@ -245,7 +245,7 @@ export const opportunities = {
     {
       kind: 'Mafunzo',
       icon: 'cap',
-      tone: 'sky',
+      tone: 'blue',
       name: 'VETA',
       text: 'Mamlaka ya Elimu na Mafunzo ya Ufundi Stadi: kozi za ufundi stadi na za muda mfupi kote nchini.',
       url: 'https://www.veta.go.tz',
@@ -254,7 +254,7 @@ export const opportunities = {
     {
       kind: 'Kilimo',
       icon: 'leaf',
-      tone: 'mint',
+      tone: 'green',
       name: 'BBT — Building a Better Tomorrow',
       text: 'Programu ya Wizara ya Kilimo inayowawezesha vijana kuingia kwenye kilimo-biashara kwa mafunzo na mashamba.',
       url: 'https://www.kilimo.go.tz',
@@ -272,7 +272,7 @@ export const opportunities = {
     {
       kind: 'Uwezeshaji',
       icon: 'users',
-      tone: 'sky',
+      tone: 'blue',
       name: 'NEEC',
       text: 'Baraza la Taifa la Uwezeshaji Wananchi Kiuchumi: taarifa za mifuko ya uwezeshaji, mafunzo na fursa za biashara.',
       url: 'https://www.uwezeshaji.go.tz',
@@ -281,7 +281,7 @@ export const opportunities = {
     {
       kind: 'Ubunifu',
       icon: 'bulb',
-      tone: 'mint',
+      tone: 'green',
       name: 'COSTECH',
       text: 'Tume ya Taifa ya Sayansi na Teknolojia: fursa za ubunifu, utafiti na kuendeleza mawazo ya kiteknolojia.',
       url: 'https://www.costech.or.tz',

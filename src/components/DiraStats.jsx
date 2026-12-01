@@ -2,7 +2,6 @@ import { useRef } from 'react'
 import { gsap, ScrollTrigger, useGSAP, reducedMotion } from '../lib/motion'
 import SplitHeading from './ui/SplitHeading'
 import Odometer from './ui/Odometer'
-import ArcEdge from './ui/ArcEdge'
 import Button from './ui/Button'
 import { stats } from '../data/content'
 import './DiraStats.css'
@@ -46,8 +45,7 @@ export default function DiraStats() {
   )
 
   return (
-    <section className="stats" id="dira" ref={root}>
-      <ArcEdge mode="reveal" color="var(--white)" />
+    <section className="stats flag-edge" id="dira" ref={root}>
       <div className="container stats__grid">
         <div className="stats__text">
           <span className="eyebrow" data-reveal>
@@ -58,7 +56,7 @@ export default function DiraStats() {
             {stats.lead}
           </p>
           <div data-reveal>
-            <Button href="#nguzo" variant="mint-dark">
+            <Button href="#nguzo" variant="yellow">
               {stats.cta}
             </Button>
           </div>
@@ -83,7 +81,6 @@ export default function DiraStats() {
         </ol>
         <p className="stats__source">{stats.source}</p>
       </div>
-      <ArcEdge mode="cover" color="var(--white)" />
     </section>
   )
 }

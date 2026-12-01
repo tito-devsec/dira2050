@@ -33,6 +33,14 @@ export default function Nav() {
 
   const ids = nav.dropdowns.map((d) => d.id)
 
+  /* desktop: warm the mega-menu photos once the page has settled */
+  useEffect(() => {
+    if (!window.matchMedia('(min-width: 992px)').matches) return
+    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 1))
+    const t = setTimeout(() => idle(() => prime()), 2500)
+    return () => clearTimeout(t)
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+
   /* hide the announcement strip once the page leaves the top */
   useEffect(() => {
     let raf = 0
@@ -148,7 +156,17 @@ export default function Nav() {
     clearTimeout(timers.current.enter)
     clearTimeout(timers.current.leave)
   }
+  // Warm the panel photos the first time the pointer (or focus) reaches the nav,
+  // so the cards are ready by the time a menu opens.
+  const primed = useRef(false)
+  const [imgsOn, setImgsOn] = useState(false)
+  const prime = () => {
+    if (primed.current) return
+    primed.current = true
+    setImgsOn(true) // panel <img>s get their src now and load eagerly
+  }
   const hoverOpen = (id) => {
+    prime()
     clear()
     timers.current.enter = setTimeout(() => setActive(id), shown.current ? 0 : HOVER_ENTER)
   }
@@ -173,7 +191,7 @@ export default function Nav() {
     <header className={`nav ${scrolled ? 'is-scrolled' : ''} ${active ? 'is-dd-open' : ''} ${mobileOpen ? 'is-mobile-open' : ''}`}>
       <div className="nav__backdrop" onClick={() => setActive(null)} aria-hidden="true" />
 
-      <div className="nav__wrap" onMouseLeave={hoverLeave} onMouseEnter={() => clearTimeout(timers.current.leave)}>
+      <div className="nav__wrap" onMouseLeave={hoverLeave} onMouseEnter={() => { prime(); clearTimeout(timers.current.leave) }} onFocus={prime}>
         <div className="nav__bg" ref={bg} aria-hidden="true" />
 
         <nav className="nav__bar" ref={bar} aria-label="Menyu kuu">
@@ -208,7 +226,7 @@ export default function Nav() {
               </li>
             ))}
             <li onMouseEnter={hoverLeave}>
-              <Button href={nav.cta.href} variant="mint" size="sm" onClick={(e) => go(e, nav.cta.href)}>
+              <Button href={nav.cta.href} variant="green" size="sm" onClick={(e) => go(e, nav.cta.href)}>
                 {nav.cta.label}
               </Button>
             </li>
@@ -248,7 +266,7 @@ export default function Nav() {
                     <li key={c.title} data-fade>
                       <a href={c.href} className="nav__card" onClick={(e) => go(e, c.href, c.external)} {...ext(c)}>
                         <span className="nav__card-img">
-                          <img src={c.image} alt="" loading="lazy" decoding="async" />
+                          <img src={imgsOn ? c.image : undefined} alt="" decoding="async" />
                         </span>
                         <span className="nav__card-title">
                           {c.title}

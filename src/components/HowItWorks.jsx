@@ -38,7 +38,7 @@ export default function HowItWorks() {
             <Card step={s2} tone="b" compact>
               <ConsentVisual />
             </Card>
-            <Card step={s3} tone="c" compact>
+            <Card step={s3} tone="c" className="how__card--dark" compact>
               <MenuVisual />
             </Card>
           </div>
@@ -318,7 +318,7 @@ function MenuVisual() {
         </span>
       ))}
       <svg className="cursor" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M5 3l14 7.5-6.2 1.7L10 18.5 5 3Z" fill="#10201a" stroke="#fff" strokeWidth="1.5" strokeLinejoin="round" />
+        <path d="M5 3l14 7.5-6.2 1.7L10 18.5 5 3Z" fill="#0b0b0b" stroke="#fff" strokeWidth="1.5" strokeLinejoin="round" />
       </svg>
     </div>
   )
