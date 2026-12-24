@@ -1,0 +1,19 @@
+[project]
+name = "sauti2050-backend"
+version = "1.0.0"
+description = "WhatsApp backend for Sauti 2050 — Dira 2050 for Tanzanian youth"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+line-length = 130
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["B008", "E501"]

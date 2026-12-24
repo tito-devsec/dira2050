@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Matokeo ya kura{% endblock %}
+{% block content %}
+<div class="top">
+  <div><h1>{{ poll.question }}</h1><p>Kura <b>{{ total }}</b> · <span class="badge b-{{ poll.status }}">{{ poll.status }}</span></p></div>
+  <div class="actions"><a class="btn btn-ghost" href="/admin/polls">← Kura zote</a><a class="btn" href="/admin/polls/{{ poll.id }}/export.csv">⬇ CSV kwa mkoa</a></div>
+</div>
+
+<div class="card">
+  <h2>Kitaifa</h2>
+  <table>
+    {% for o in poll.options %}{% set n = totals.get(o.id, 0) %}
+    <tr><td style="width:30%">{{ o.label }}</td><td class="num" style="width:8%">{{ n }}</td><td class="num" style="width:8%">{{ n|pct(total) }}</td><td><div class="bar"><i style="width:{{ (n / total * 100) if total else 0 }}%"></i></div></td></tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="card section">
+  <h2>Kwa mkoa</h2>
+  <table>
+    <tr><th>Mkoa</th>{% for o in poll.options %}<th class="num">{{ o.label }}</th>{% endfor %}<th class="num">Jumla</th></tr>
+    {% for region, counts in regions %}{% set rt = counts.values()|sum %}
+    <tr><td>{{ region_name(region) }}{% if rt < min_votes %} <small class="muted">(chini ya {{ min_votes }} — mtumiaji haoni ya mkoa)</small>{% endif %}</td>
+      {% for o in poll.options %}<td class="num">{{ counts.get(o.id, 0) }} <small class="muted">{{ counts.get(o.id, 0)|pct(rt) }}</small></td>{% endfor %}
+      <td class="num"><b>{{ rt }}</b></td></tr>
+    {% else %}<tr><td class="muted">Bado hakuna kura.</td></tr>{% endfor %}
+  </table>
+</div>
+
+<div class="card section">
+  <h2>Kwa kundi la umri</h2>
+  <table>
+    <tr><th>Umri</th>{% for o in poll.options %}<th class="num">{{ o.label }}</th>{% endfor %}<th class="num">Jumla</th></tr>
+    {% for age, counts in ages %}{% set at = counts.values()|sum %}
+    <tr><td>{{ age_label(age) }}</td>{% for o in poll.options %}<td class="num">{{ counts.get(o.id, 0) }}</td>{% endfor %}<td class="num"><b>{{ at }}</b></td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

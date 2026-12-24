@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Kumbukumbu{% endblock %}
+{% block content %}
+<div class="top"><div><h1>Kumbukumbu za hatua</h1><p>Nani aliidhinisha nini, na lini.</p></div></div>
+<div class="card">
+  <table>
+    <tr><th>Wakati</th><th>Mtumiaji</th><th>Hatua</th><th>Kitu</th><th>Maelezo</th></tr>
+    {% for r in rows %}
+    <tr><td>{{ r.created_at|local }}</td><td>{{ r.actor }}</td><td><span class="badge">{{ r.action }}</span></td><td>{{ r.entity }} {{ r.entity_id or '' }}</td><td><small>{{ r.details or '' }}</small></td></tr>
+    {% else %}<tr><td class="muted">Bado hakuna kumbukumbu.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

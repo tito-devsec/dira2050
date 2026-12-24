@@ -1,0 +1,69 @@
+# Production-style stack on one VPS (workplan: vCPU 4, RAM 8 GB):
+#   api     — FastAPI: Meta webhook, admin dashboard, simulator
+#   worker  — answers conversations with human timing (scale with --scale worker=N)
+#   db      — PostgreSQL 16
+#   redis   — job queue + per-user locks
+# Put HTTPS (Caddy / Nginx / Cloudflare Tunnel) in front of the api on your domain.
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: sauti
+      POSTGRES_USER: sauti
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sauti -d sauti"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  api:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://sauti:${POSTGRES_PASSWORD}@db:5432/sauti
+      REDIS_URL: redis://redis:6379/0
+      RUN_WORKER_IN_API: "false"
+    ports:
+      - "${API_PORT:-8000}:8000"
+    volumes:
+      - media:/app/data
+    depends_on:
+      db: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    restart: unless-stopped
+
+  worker:
+    build: .
+    command: ["python", "-m", "app.worker"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://sauti:${POSTGRES_PASSWORD}@db:5432/sauti
+      REDIS_URL: redis://redis:6379/0
+      AUTO_MIGRATE: "false"
+    volumes:
+      - media:/app/data
+    depends_on:
+      api: { condition: service_healthy }
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+  redisdata:
+  media:

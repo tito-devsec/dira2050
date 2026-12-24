@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Dira Tracker{% endblock %}
+{% block content %}
+<div class="top"><div><h1>Dira Tracker</h1><p>Takwimu za kila sekta zinajenga kadi ya picha inayotumwa WhatsApp. Pakia mchoro wa mbunifu ili uchukue nafasi ya kadi hii.</p></div></div>
+
+{% for s in sectors %}
+<form class="card section sector" method="post" action="/admin/tracker/{{ s.slug }}" enctype="multipart/form-data">
+  <div>
+    <img src="{{ previews[s.slug] }}" alt="Kadi ya {{ s.name }}">
+    <p class="muted" style="font-size:.85rem">{{ 'Mchoro wa mbunifu' if s.chart_path else 'Kadi iliyotengenezwa na mfumo' }} · imesasishwa {{ s.updated_at|local }}</p>
+  </div>
+  <div>
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <div class="row">
+      <div style="max-width:90px"><label>Emoji</label><input type="text" name="emoji" value="{{ s.emoji }}"></div>
+      <div><label>Jina la sekta</label><input type="text" name="name" value="{{ s.name }}" required></div>
+      <div style="max-width:150px"><label><input type="checkbox" name="is_active" value="1" {{ 'checked' if s.is_active }}> Inaonekana</label></div>
+    </div>
+    <label>Muhtasari</label><textarea name="summary" rows="3" required>{{ s.summary }}</textarea>
+    <label>Takwimu (hadi 4) — <code>thamani | maelezo | chanzo</code></label>
+    <textarea name="figures" rows="4">{% for f in s.figures %}{{ f.value }} | {{ f.label }} | {{ f.source }}
+{% endfor %}</textarea>
+    <div class="row">
+      <div><label>Chanzo cha jumla</label><input type="text" name="source_note" value="{{ s.source_note or '' }}"></div>
+      <div><label>Mchoro wa mbunifu (PNG/JPG)</label><input type="file" name="chart" accept=".png,.jpg,.jpeg"></div>
+    </div>
+    <div class="actions" style="margin-top:12px">
+      <button class="btn btn-green">Hifadhi</button>
+      {% if s.chart_path %}<label style="margin:0;align-self:center;font-weight:400"><input type="checkbox" name="remove_chart" value="1"> Ondoa mchoro wa mbunifu</label>{% endif %}
+    </div>
+  </div>
+</form>
+{% endfor %}
+{% endblock %}

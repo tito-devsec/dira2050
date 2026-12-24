@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Majibu rasmi{% endblock %}
+{% block content %}
+<div class="top"><div><h1>Majibu rasmi</h1><p>Swali linalofanana sana na mojawapo ya haya hujibiwa kwa jibu hili moja kwa moja — bila gharama ya AI, na kwa usahihi uliohakikiwa.</p></div></div>
+
+<form class="card" method="post" action="/admin/curated">
+  <h2>Ongeza jibu rasmi</h2>
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <div class="row">
+    <div><label>Swali (andika njia mbalimbali za kuuliza)</label><input type="text" name="question" required></div>
+    <div style="max-width:260px"><label>Chanzo (hiari)</label><input type="text" name="source_note" placeholder="Dira 2050, uk. 9"></div>
+  </div>
+  <label>Jibu (fupi, kwa Kiswahili rahisi)</label><textarea name="answer" rows="3" required></textarea>
+  <p><button class="btn btn-green">Idhinisha jibu</button></p>
+</form>
+
+<div class="card section">
+  <table>
+    <tr><th>Swali</th><th>Jibu</th><th class="num">Limetumika</th><th>Hali</th><th></th></tr>
+    {% for r in rows %}
+    <tr>
+      <td style="width:28%"><b>{{ r.question }}</b>{% if r.source_note %}<br><small>📄 {{ r.source_note }}</small>{% endif %}</td>
+      <td style="white-space:pre-wrap">{{ r.answer }}</td>
+      <td class="num">{{ r.times_used }}</td>
+      <td><span class="badge b-{{ r.status }}">{{ r.status }}</span></td>
+      <td><form method="post" action="/admin/curated/{{ r.id }}/{{ 'archive' if r.status == 'approved' else 'restore' }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn btn-sm btn-ghost">{{ 'Weka kando' if r.status == 'approved' else 'Rudisha' }}</button></form></td>
+    </tr>
+    {% else %}<tr><td class="muted">Bado hakuna majibu rasmi.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

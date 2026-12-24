@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Simulator{% endblock %}
+{% block head %}<link rel="stylesheet" href="/admin/static/simulator.css">{% endblock %}
+{% block content %}
+<div class="top">
+  <div><h1>WhatsApp simulator</h1><p>Ongea na bot halisi — ujumbe unapita njia ileile ya WhatsApp: ✓✓ za bluu, “inaandika…”, ucheleweshaji na majibu yaliyogawanywa.</p></div>
+</div>
+
+<div class="sim">
+  <div class="card sim-side">
+    <h2>Watumiaji wa majaribio</h2>
+    <div class="sim-users" id="users">
+      {% for u in users %}
+      <button class="sim-user" data-key="{{ u.wa_id or u.bsuid }}" data-name="{{ u.display_name or 'Mgeni' }}">
+        <b>{{ u.display_name or 'Mgeni' }}</b><small>{{ 'BSUID' if not u.wa_id else '+' ~ u.wa_id }} · {{ u.state }}</small>
+      </button>
+      {% else %}<p class="muted">Bado hakuna — anzisha mmoja hapa chini.</p>{% endfor %}
+    </div>
+    <form id="new-user" class="section">
+      <h2>Mtumiaji mpya</h2>
+      <label>Jina (kama la WhatsApp)</label><input type="text" id="new-name" value="Asha Mohamed" maxlength="60">
+      <label>Utambulisho</label>
+      <select id="new-kind">
+        <option value="{{ new_phone }}">Namba ya simu (+{{ new_phone }})</option>
+        <option value="{{ new_bsuid }}">Jina la mtumiaji tu — BSUID ({{ new_bsuid }})</option>
+      </select>
+      <p><button class="btn btn-green" type="submit">Anzisha mazungumzo</button></p>
+    </form>
+    <div class="section muted" style="font-size:.85rem">
+      <p><b>Jaribu:</b> “Habari” · “Dira 2050 inasema nini kuhusu ajira?” · “Nisaidie kuandika code” · “zaidi” · “STOP” · “FUTA”.</p>
+    </div>
+  </div>
+
+  <div class="phone">
+    <div class="wa-head">
+      <div class="wa-avatar">S</div>
+      <div class="wa-who"><b>Sauti 2050 <span class="wa-verified">✓</span></b><small id="status">Akaunti ya biashara</small></div>
+      <button class="wa-reset" id="reset" title="Anza upya">↺</button>
+    </div>
+    <div class="wa-body" id="chat">
+      <div class="wa-empty" id="empty">Chagua au anzisha mtumiaji wa majaribio upande wa kushoto 👈</div>
+    </div>
+    <form class="wa-input" id="composer">
+      <input type="text" id="text" placeholder="Andika ujumbe" autocomplete="off" disabled>
+      <button class="wa-send" id="send" disabled>➤</button>
+    </form>
+    <div class="wa-sheet" id="sheet" hidden>
+      <div class="wa-sheet-card">
+        <div class="wa-sheet-head"><button type="button" id="sheet-close">✕</button><b id="sheet-title"></b></div>
+        <div id="sheet-rows"></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="/admin/static/simulator.js"></script>{% endblock %}

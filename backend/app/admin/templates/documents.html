@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Nyaraka{% endblock %}
+{% block content %}
+<div class="top"><div><h1>Nyaraka rasmi</h1><p>Dira AI inajibu kutoka kwenye nyaraka <b>zilizoidhinishwa</b> tu. Pakia, kagua, kisha idhinisha.</p></div></div>
+
+<div class="grid g2">
+  <form class="card" method="post" action="/admin/documents" enctype="multipart/form-data">
+    <h2>Pakia hati mpya</h2>
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Faili (PDF, TXT au MD)</label><input type="file" name="file" accept=".pdf,.txt,.md" required>
+    <div class="row">
+      <div><label>Kichwa kamili</label><input type="text" name="title" placeholder="Dira ya Taifa ya Maendeleo 2050" required></div>
+      <div style="max-width:220px"><label>Jina fupi (kwenye chanzo)</label><input type="text" name="short_title" placeholder="Dira 2050" required></div>
+    </div>
+    <div class="row">
+      <div style="max-width:160px"><label>Lugha</label><select name="language"><option value="sw">Kiswahili</option><option value="en">English</option></select></div>
+      <div style="max-width:200px"><label>Tofauti ya kurasa</label><input type="number" name="page_offset" value="0" min="0" max="60"></div>
+      <div><label>Kiungo cha chanzo (hiari)</label><input type="url" name="source_url" placeholder="https://www.planning.go.tz/…"></div>
+    </div>
+    <p class="muted" style="font-size:.85rem">“Tofauti ya kurasa”: kama ukurasa wa 10 wa PDF umeandikwa “7” chini, weka 3 — ili vyanzo vionyeshe namba za kurasa zilizochapishwa. Kwa TXT, andika <code>=== uk. 12 ===</code> mwanzoni mwa kila ukurasa.</p>
+    <label>Maelezo (hiari)</label><textarea name="notes" rows="2"></textarea>
+    <p><button class="btn btn-green">Pakia hati</button></p>
+  </form>
+  <div class="card">
+    <h2>Jinsi inavyofanya kazi</h2>
+    <ol>
+      <li>Kiongozi wa maudhui anapakia hati rasmi (Dira 2050 Kiswahili/Kiingereza, FYDP IV).</li>
+      <li>Mfumo unaigawa kuwa vifungu vinavyotafutika, na kuandaa <i>embeddings</i> AI ikiwa imeunganishwa.</li>
+      <li>Anakagua idadi ya vifungu na tahadhari za ubora, kisha <b>anaidhinisha</b>.</li>
+      <li>Hati za “seed” ni muhtasari wa awali wa Sauti 2050 — zihifadhi kando hati rasmi zikishaidhinishwa.</li>
+    </ol>
+  </div>
+</div>
+
+<div class="card section">
+  <table>
+    <tr><th>Hati</th><th>Hali</th><th class="num">Kurasa</th><th class="num">Vifungu</th><th class="num">Embeddings</th><th>Imepakiwa</th><th></th></tr>
+    {% for d in docs %}
+    <tr>
+      <td><b>{{ d.title }}</b><br><small>Chanzo: “{{ d.short_title }}”{% if d.is_seed %} · <span class="badge b-yellow">seed</span>{% endif %}{% if d.file_name %} · {{ d.file_name }}{% endif %}</small>
+        {% if d.quality_note %}<br><small style="color:var(--bad)">⚠️ {{ d.quality_note }}</small>{% endif %}
+        {% if d.notes %}<br><small>{{ d.notes }}</small>{% endif %}</td>
+      <td><span class="badge b-{{ d.status }}">{{ {'approved':'Imeidhinishwa','pending':'Inasubiri','rejected':'Imekataliwa','archived':'Kando'}[d.status] }}</span></td>
+      <td class="num">{{ d.page_count or '—' }}</td><td class="num">{{ d.chunk_count }}</td><td class="num">{{ embedded.get(d.id, 0) }}</td>
+      <td><small>{{ d.created_at|local }}<br>{{ d.uploaded_by or '' }}{% if d.approved_by %} · ✅ {{ d.approved_by }}{% endif %}</small></td>
+      <td><div class="actions">
+        {% for action, label, cls in [('approve','Idhinisha','btn-green'),('reject','Kataa','btn-danger'),('archive','Weka kando','btn-ghost'),('restore','Rudisha','btn-ghost'),('embed','Embeddings','btn-ghost'),('delete','Futa','btn-danger')] %}
+          {% if (action == 'approve' and d.status != 'approved') or (action == 'reject' and d.status == 'pending') or (action == 'archive' and d.status == 'approved') or (action == 'restore' and d.status in ('rejected','archived')) or (action == 'embed' and ai_name != 'local' and d.status != 'rejected') or (action == 'delete' and d.status != 'approved') %}
+          <form class="inline" method="post" action="/admin/documents/{{ d.id }}/{{ action }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn btn-sm {{ cls }}">{{ label }}</button></form>
+          {% endif %}
+        {% endfor %}
+      </div></td>
+    </tr>
+    {% else %}<tr><td class="muted">Bado hakuna hati.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

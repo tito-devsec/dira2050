@@ -4,6 +4,9 @@ Landing page for **Sauti 2050**, a WhatsApp service that helps young Tanzanians 
 *Dira ya Maendeleo ya Taifa 2050* (Tanzania Development Vision 2050), follow sector progress and
 share their views. Copy is in Kiswahili.
 
+> **WhatsApp backend:** the Python + SQL service that runs the bot itself (Meta webhook, Dira AI,
+> Dira Tracker, weekly polls, staff dashboard and a WhatsApp simulator) lives in [`backend/`](backend/README.md).
+
 The layout and motion are inspired by the structure of broworks.net (colour-blocked sections,
 grotesk + italic-serif headlines, card wheel, odometer stats, cursor image trail). All copy,
 imagery, branding and code are original to this project.

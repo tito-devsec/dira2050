@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Vikumbusho{% endblock %}
+{% block content %}
+<div class="top"><div><h1>Vikumbusho vya kura</h1><p>Vinatumwa kwa waliokubali tu, ambao hawajapiga kura wiki hii. Wakiandika STOP, vinasimama.</p></div></div>
+
+<div class="grid g3">
+  <div class="card stat"><div class="k">Ratiba</div><div class="v" style="font-size:1.3rem">{{ weekday }} · saa {{ settings.reminder_hour }}:00</div>
+    <div class="s">{{ 'Imewashwa' if settings.reminders_enabled else 'Imezimwa (REMINDERS_ENABLED=false)' }}</div></div>
+  <div class="card stat"><div class="k">Watakaopokea sasa</div><div class="v">{{ preview.recipients }}</div>
+    <div class="s">{{ 'Hakuna kura hai' if preview.status == 'no_active_poll' else 'kwa kura iliyo hai' }}</div></div>
+  <div class="card stat"><div class="k">Kiolezo cha Meta</div><div class="v" style="font-size:1.1rem"><code>{{ settings.reminder_template_name }}</code></div>
+    <div class="s">lugha: {{ settings.reminder_template_language }} · nje ya dirisha la saa 24</div></div>
+</div>
+
+<div class="card section">
+  <h2>Tuma sasa</h2>
+  <p>Ndani ya saa 24 tangu mtumiaji aandike, anapokea ujumbe wa kawaida wenye vitufe vya kura; vinginevyo kiolezo kilichoidhinishwa na Meta.</p>
+  <form method="post" action="/admin/reminders/send" onsubmit="return confirm('Tuma vikumbusho kwa watu {{ preview.recipients }} sasa?')">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="btn btn-yellow" {{ 'disabled' if not preview.recipients }}>🔔 Tuma vikumbusho sasa</button>
+  </form>
+</div>
+
+<div class="card section">
+  <h2>Historia</h2>
+  <table>
+    <tr><th>Wiki</th><th>Hali</th><th class="num">Vimetumwa</th><th class="num">Vimeshindwa</th><th>Ilianza</th><th>Na</th></tr>
+    {% for r in runs %}
+    <tr><td><code>{{ r.run_key }}</code></td><td><span class="badge b-{{ r.status }}">{{ r.status }}</span></td><td class="num">{{ r.sent }}</td><td class="num">{{ r.failed }}</td><td>{{ r.started_at|local }}</td><td>{{ r.started_by or '' }}</td></tr>
+    {% else %}<tr><td class="muted">Bado hakuna vikumbusho vilivyotumwa.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}

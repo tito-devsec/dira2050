@@ -1,0 +1,19 @@
+# Sauti 2050 backend — runtime dependencies (Python 3.12)
+fastapi>=0.115,<1
+uvicorn[standard]>=0.32,<1
+pydantic>=2.9,<3
+pydantic-settings>=2.6,<3
+sqlalchemy[asyncio]>=2.0.36,<2.1
+alembic>=1.14,<2
+asyncpg>=0.30,<1            # PostgreSQL driver (production)
+aiosqlite>=0.20,<1          # SQLite driver (local development / tests)
+redis>=5.2,<7               # job queue + per-user locks (production)
+httpx>=0.28,<1              # Meta Graph API + HTTP AI module
+openai>=1.55,<3             # OpenAI API (Dira AI answers, embeddings, moderation)
+jinja2>=3.1,<4              # admin dashboard templates
+python-multipart>=0.0.18    # form + file uploads
+itsdangerous>=2.2,<3        # signed admin session cookie
+numpy>=2.1,<3               # vector search over passage embeddings
+pypdf>=5.1,<7               # text extraction from uploaded PDFs
+pillow>=11,<13              # Dira Tracker sector cards (PNG)
+tzdata>=2024.2              # Africa/Dar_es_Salaam time zone on every OS

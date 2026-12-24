@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="sw">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ingia · Sauti 2050</title>
+  <link rel="stylesheet" href="/admin/static/admin.css">
+</head>
+<body class="login">
+  <form class="card" method="post" action="/admin/login">
+    <div class="flag" style="margin:0 0 20px"></div>
+    <h1>Sauti 2050</h1>
+    <p class="muted">Dashibodi ya wafanyakazi</p>
+    {% for kind, text in flashes %}<div class="flash {{ kind }}">{{ text }}</div>{% endfor %}
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label for="u">Jina la mtumiaji</label>
+    <input id="u" type="text" name="username" autocomplete="username" required autofocus>
+    <label for="p">Nenosiri</label>
+    <input id="p" type="password" name="password" autocomplete="current-password" required>
+    <p><button class="btn btn-green" style="width:100%;justify-content:center;margin-top:8px">Ingia</button></p>
+  </form>
+</body>
+</html>

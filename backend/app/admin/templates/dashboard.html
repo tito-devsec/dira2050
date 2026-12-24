@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Muhtasari{% endblock %}
+{% block content %}
+<div class="top">
+  <div><h1>Muhtasari</h1><p>Hali ya Sauti 2050 kwenye WhatsApp — siku 7 zilizopita.</p></div>
+  <a class="btn btn-green" href="/admin/simulator">💬 Jaribu kwenye simulator</a>
+</div>
+
+<div class="grid g4">
+  <div class="card stat"><div class="k">Watumiaji</div><div class="v">{{ stats.users }}</div><div class="s">+{{ stats.new_week }} wiki hii{% if stats.test_users %} · {{ stats.test_users }} wa majaribio hawahesabiwi{% endif %}</div></div>
+  <div class="card stat"><div class="k">Walioridhia</div><div class="v">{{ stats.consented }}</div><div class="s">{{ stats.reminders }} wanapokea vikumbusho</div></div>
+  <div class="card stat"><div class="k">Maswali ya Dira AI</div><div class="v">{{ stats.questions_week }}</div><div class="s">{{ unreviewed }} bado hayajakaguliwa</div></div>
+  <div class="card stat"><div class="k">Muda wa kujibu (wastani)</div><div class="v">{{ stats.median_reply if stats.median_reply is not none else '—' }}{% if stats.median_reply is not none %}<small>s</small>{% endif %}</div><div class="s">pamoja na "typing…" ya kibinadamu</div></div>
+</div>
+
+<div class="grid g3 section">
+  <div class="card">
+    <h2>Matokeo ya Dira AI</h2>
+    {% set total = outcomes.values()|sum %}
+    <table>
+      {% for key, label in [('answered','Imejibiwa (na chanzo)'),('curated','Jibu rasmi'),('no_info','Haikupata taarifa'),('off_topic','Nje ya mada'),('refused','Imezuiwa'),('error','Hitilafu')] %}
+      <tr><td><span class="badge b-{{ key }}">{{ label }}</span></td><td class="num">{{ outcomes.get(key, 0) }}</td><td style="width:40%"><div class="bar"><i style="width:{{ (outcomes.get(key,0) / total * 100) if total else 0 }}%"></i></div></td></tr>
+      {% endfor %}
+    </table>
+    <p><a class="btn btn-sm btn-ghost" href="/admin/answers?sample=1">Kagua sampuli ya majibu →</a></p>
+  </div>
+  <div class="card">
+    <h2>Watumiaji kwa mkoa</h2>
+    {% set utotal = stats.users %}
+    <table>
+      {% for code, n in regions %}
+      <tr><td>{{ region_name(code) }}</td><td class="num">{{ n }}</td><td style="width:40%"><div class="bar"><i style="width:{{ (n / utotal * 100) if utotal else 0 }}%"></i></div></td></tr>
+      {% else %}<tr><td class="muted">Bado hakuna watumiaji.</td></tr>{% endfor %}
+    </table>
+  </div>
+  <div class="card">
+    <h2>Kundi la umri</h2>
+    <table>
+      {% for code, label in age_groups.items() %}
+      <tr><td>{{ label }}</td><td class="num">{{ ages.get(code, 0) }}</td></tr>
+      {% endfor %}
+      <tr><td class="muted">Haijulikani</td><td class="num">{{ ages.get(None, 0) }}</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="grid g3 section">
+  <div class="card">
+    <h2>Kura ya wiki</h2>
+    {% if poll %}
+      <p><b>{{ poll.question }}</b></p>
+      <p>Kura <b>{{ poll_votes }}</b> hadi sasa.</p>
+      <a class="btn btn-sm" href="/admin/polls/{{ poll.id }}">Matokeo kwa mkoa →</a>
+    {% else %}
+      <p class="muted">Hakuna kura inayoendelea.</p><a class="btn btn-sm btn-yellow" href="/admin/polls">Andaa kura →</a>
+    {% endif %}
+  </div>
+  <div class="card">
+    <h2>Maktaba ya Dira AI</h2>
+    <p>Nyaraka zilizoidhinishwa: <b>{{ knowledge.documents }}</b>{% if knowledge.pending %} · <span class="badge b-pending">{{ knowledge.pending }} zinasubiri</span>{% endif %}</p>
+    <p>Vifungu: <b>{{ knowledge.passages }}</b> · vyenye embeddings: <b>{{ knowledge.embedded }}</b></p>
+    <p>Majibu rasmi: <b>{{ knowledge.curated }}</b></p>
+    <a class="btn btn-sm btn-ghost" href="/admin/documents">Simamia nyaraka →</a>
+  </div>
+  <div class="card">
+    <h2>Mfumo</h2>
+    <p>WhatsApp: <span class="badge {{ 'b-active' if settings.whatsapp_mode == 'meta' else 'b-pending' }}">{{ 'Meta Cloud API' if settings.whatsapp_mode == 'meta' else 'Simulator (inasubiri Meta)' }}</span></p>
+    <p>AI: <span class="badge {{ 'b-active' if ai_name != 'local' else 'b-pending' }}">{{ {'openai': 'OpenAI · ' ~ settings.openai_model, 'http': 'Moduli ya AI (HTTP)', 'local': 'Ya ndani (inasubiri API)'}[ai_name] }}</span></p>
+    <p>Ujumbe uliotumwa mwezi huu: <b>{{ stats.outbound_month }}</b></p>
+    <p class="muted" style="font-size:.85rem">Kwa mujibu wa mpango kazi: tangu 1 Okt 2026 Meta inatoza majibu yanayozidi 1,000 kwa mwezi.</p>
+  </div>
+</div>
+{% endblock %}

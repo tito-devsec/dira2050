@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Kura{% endblock %}
+{% block content %}
+<div class="top"><div><h1>Sauti Yangu — kura za wiki</h1><p>Rasimu → idhinisha → washa. Kura moja tu inakuwa hai kwa wakati mmoja; kila mtu anapiga kura mara moja.</p></div></div>
+
+<div class="grid g2">
+  <form class="card" method="post" action="/admin/polls">
+    <h2>Kura mpya</h2>
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Swali</label><input type="text" name="question" maxlength="500" placeholder="Ni sekta ipi itatengeneza ajira nyingi zaidi kwa vijana?" required>
+    <label>Machaguo (moja kila mstari, 2 hadi 10)</label>
+    <textarea name="options" rows="5" placeholder="Kilimo-biashara&#10;TEHAMA na kidijitali&#10;Uchumi wa buluu" required></textarea>
+    <p class="muted" style="font-size:.85rem">Machaguo 3 au machache yenye herufi ≤ 20 huonekana kama vitufe; zaidi ya hapo, kama orodha.</p>
+    <p><button class="btn btn-green">Hifadhi rasimu</button></p>
+  </form>
+  <div class="card">
+    <h2>Faragha ya matokeo</h2>
+    <p>Mtumiaji anaona matokeo ya mkoa wake pale tu kura za mkoa huo zikifika <b>{{ settings.poll_min_regional_votes }}</b> au zaidi; vinginevyo anaona matokeo ya kitaifa. Hii inazuia kumtambua mtu katika mkoa wenye watumiaji wachache.</p>
+  </div>
+</div>
+
+<div class="card section">
+  <table>
+    <tr><th>Swali</th><th>Hali</th><th class="num">Kura</th><th>Imeundwa</th><th></th></tr>
+    {% for p in polls %}
+    <tr>
+      <td><b>{{ p.question }}</b><br><small>{{ p.options|map(attribute='label')|join(' · ') }}</small></td>
+      <td><span class="badge b-{{ p.status }}">{{ {'draft':'Rasimu','approved':'Imeidhinishwa','active':'Hai','closed':'Imefungwa'}[p.status] }}</span></td>
+      <td class="num">{{ votes.get(p.id, 0) }}</td>
+      <td><small>{{ p.created_at|local }}<br>{{ p.created_by or '' }}</small></td>
+      <td><div class="actions">
+        <a class="btn btn-sm btn-ghost" href="/admin/polls/{{ p.id }}">Matokeo</a>
+        {% for action, label, cls, allowed in [('approve','Idhinisha','btn-green', p.status == 'draft'),('activate','Washa','btn-yellow', p.status in ('approved','closed')),('close','Funga','btn-ghost', p.status == 'active'),('delete','Futa','btn-danger', p.status == 'draft')] %}
+          {% if allowed %}<form class="inline" method="post" action="/admin/polls/{{ p.id }}/{{ action }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn btn-sm {{ cls }}">{{ label }}</button></form>{% endif %}
+        {% endfor %}
+      </div></td>
+    </tr>
+    {% else %}<tr><td class="muted">Bado hakuna kura.</td></tr>{% endfor %}
+  </table>
+</div>
+{% endblock %}
