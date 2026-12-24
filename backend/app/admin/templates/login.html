@@ -1,23 +1,49 @@
+{% from "_ui.html" import icon, logo %}
 <!doctype html>
 <html lang="sw">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1eb53a">
   <title>Ingia · Sauti 2050</title>
-  <link rel="icon" href="/admin/static/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/admin/static/admin.css">
+  <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+  <link rel="preload" href="/admin/static/fonts/bricolage-latin.woff2?v=1" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ asset('admin.css') }}">
 </head>
-<body class="login">
-  <form class="card" method="post" action="/admin/login">
-    <div class="flag" style="margin:0 0 20px"></div>
-    <h1>Sauti 2050</h1>
-    <p class="muted">Dashibodi ya wafanyakazi</p>
-    {% for kind, text in flashes %}<div class="flash {{ kind }}">{{ text }}</div>{% endfor %}
-    <input type="hidden" name="csrf" value="{{ csrf }}">
-    <label for="u">Jina la mtumiaji</label>
-    <input id="u" type="text" name="username" autocomplete="username" required autofocus>
-    <label for="p">Nenosiri</label>
-    <input id="p" type="password" name="password" autocomplete="current-password" required>
-    <p><button class="btn btn-green" style="width:100%;justify-content:center;margin-top:8px">Ingia</button></p>
-  </form>
+<body data-icons="{{ asset('icons.svg') }}">
+<div class="login-page">
+  <section class="login-art" aria-hidden="true">
+    {{ logo() }}
+    <div class="glass">
+      <h2>Sauti ya vijana, <em>Dira ya Taifa</em></h2>
+      <p>Dashibodi ya wafanyakazi wa Sauti 2050 kwenye WhatsApp.</p>
+      <ul>
+        <li>{{ icon('answered') }}Kagua majibu ya Dira AI yenye vyanzo rasmi</li>
+        <li>{{ icon('polls') }}Andaa kura za wiki na uone matokeo kwa mkoa</li>
+        <li>{{ icon('simulator') }}Jaribu mazungumzo kwenye simulator ya WhatsApp</li>
+      </ul>
+    </div>
+  </section>
+
+  <main class="login-side">
+    <form class="login-card" method="post" action="/admin/login">
+      {{ logo() }}
+      <h1>Karibu tena</h1>
+      <p>Ingia kwenye dashibodi ya Sauti 2050.</p>
+      {% for kind, text in flashes %}<div class="flash {{ kind }}" role="alert">{{ icon('warning' if kind == 'error' else 'check') }}<span>{{ text }}</span></div>{% endfor %}
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label for="u">Jina la mtumiaji</label>
+      <div class="field">{{ icon('user') }}<input id="u" type="text" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required autofocus></div>
+      <label for="p">Nenosiri</label>
+      <div class="field">{{ icon('lock') }}<input id="p" class="pw" type="password" name="password" autocomplete="current-password" required>
+        <button type="button" class="pw-toggle" data-toggle-password="p" aria-label="Onyesha nenosiri" aria-pressed="false">{{ icon('eye') }}</button></div>
+      <button class="btn btn-green btn-block">Ingia {{ icon('arrow-right') }}</button>
+      <div class="login-foot">
+        <a href="/faragha" target="_blank" rel="noopener">Sera ya faragha</a>
+        <span>Ikoni: <a href="https://www.flaticon.com/uicons" target="_blank" rel="noopener">Uicons by Flaticon</a></span>
+      </div>
+    </form>
+  </main>
+</div>
+<script src="{{ asset('admin.js') }}" defer></script>
 </body>
 </html>

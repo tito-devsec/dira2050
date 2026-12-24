@@ -1,39 +1,44 @@
 {% extends "base.html" %}
+{% from "_ui.html" import icon, page_head %}
 {% block title %}Matokeo ya kura{% endblock %}
 {% block content %}
-<div class="top">
-  <div><h1>{{ poll.question }}</h1><p>Kura <b>{{ total }}</b> · <span class="badge b-{{ poll.status }}">{{ poll.status }}</span></p></div>
-  <div class="actions"><a class="btn btn-ghost" href="/admin/polls">← Kura zote</a><a class="btn" href="/admin/polls/{{ poll.id }}/export.csv">⬇ CSV kwa mkoa</a></div>
-</div>
+{% call page_head(poll.question, "Kura " ~ total ~ " · " ~ (poll.status|label), "Matokeo ya kura", "stats") %}
+  <a class="btn btn-white" href="/admin/polls">{{ icon('arrow-left') }}Kura zote</a>
+  <a class="btn" href="/admin/polls/{{ poll.id }}/export.csv">{{ icon('download') }}CSV kwa mkoa</a>
+{% endcall %}
 
-<div class="card">
-  <h2>Kitaifa</h2>
-  <table>
+<section class="panel">
+  <div class="panel-head"><h2 class="panel-title">{{ icon('national') }}Kitaifa</h2></div>
+  <ul class="hlist">
     {% for o in poll.options %}{% set n = totals.get(o.id, 0) %}
-    <tr><td style="width:30%">{{ o.label }}</td><td class="num" style="width:8%">{{ n }}</td><td class="num" style="width:8%">{{ n|pct(total) }}</td><td><div class="bar"><i style="width:{{ (n / total * 100) if total else 0 }}%"></i></div></td></tr>
+    <li><span class="nm">{{ o.label }}</span><span class="ct">{{ n }} · {{ n|pct(total) }}</span><span class="track"><i style="width: {{ (n / total * 100) if total else 0 }}%"></i></span></li>
     {% endfor %}
-  </table>
-</div>
+  </ul>
+</section>
 
-<div class="card section">
-  <h2>Kwa mkoa</h2>
-  <table>
-    <tr><th>Mkoa</th>{% for o in poll.options %}<th class="num">{{ o.label }}</th>{% endfor %}<th class="num">Jumla</th></tr>
+<section class="panel section">
+  <div class="panel-head"><h2 class="panel-title">{{ icon('marker') }}Kwa mkoa</h2></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Mkoa</th>{% for o in poll.options %}<th class="num">{{ o.label }}</th>{% endfor %}<th class="num">Jumla</th></tr></thead>
+    <tbody>
     {% for region, counts in regions %}{% set rt = counts.values()|sum %}
-    <tr><td>{{ region_name(region) }}{% if rt < min_votes %} <small class="muted">(chini ya {{ min_votes }} — mtumiaji haoni ya mkoa)</small>{% endif %}</td>
-      {% for o in poll.options %}<td class="num">{{ counts.get(o.id, 0) }} <small class="muted">{{ counts.get(o.id, 0)|pct(rt) }}</small></td>{% endfor %}
+    <tr><td>{{ region_name(region) }}{% if rt < min_votes %} <small>(chini ya {{ min_votes }} — mtumiaji haoni ya mkoa)</small>{% endif %}</td>
+      {% for o in poll.options %}<td class="num">{{ counts.get(o.id, 0) }} <small>{{ counts.get(o.id, 0)|pct(rt) }}</small></td>{% endfor %}
       <td class="num"><b>{{ rt }}</b></td></tr>
-    {% else %}<tr><td class="muted">Bado hakuna kura.</td></tr>{% endfor %}
-  </table>
-</div>
+    {% else %}<tr><td colspan="{{ poll.options|length + 2 }}"><p class="empty">{{ icon('polls') }} Bado hakuna kura.</p></td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
 
-<div class="card section">
-  <h2>Kwa kundi la umri</h2>
-  <table>
-    <tr><th>Umri</th>{% for o in poll.options %}<th class="num">{{ o.label }}</th>{% endfor %}<th class="num">Jumla</th></tr>
+<section class="panel section">
+  <div class="panel-head"><h2 class="panel-title">{{ icon('youth') }}Kwa kundi la umri</h2></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Umri</th>{% for o in poll.options %}<th class="num">{{ o.label }}</th>{% endfor %}<th class="num">Jumla</th></tr></thead>
+    <tbody>
     {% for age, counts in ages %}{% set at = counts.values()|sum %}
     <tr><td>{{ age_label(age) }}</td>{% for o in poll.options %}<td class="num">{{ counts.get(o.id, 0) }}</td>{% endfor %}<td class="num"><b>{{ at }}</b></td></tr>
-    {% endfor %}
-  </table>
-</div>
+    {% else %}<tr><td colspan="{{ poll.options|length + 2 }}"><p class="empty">{{ icon('users') }} Bado hakuna kura.</p></td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
 {% endblock %}

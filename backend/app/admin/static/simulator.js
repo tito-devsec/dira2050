@@ -5,6 +5,8 @@
   const chat = $('chat'), text = $('text'), sendBtn = $('send'), statusEl = $('status');
   const S = { key: null, name: null, after: 0, timer: null, typingUntil: 0, typingEl: null, userMsgs: new Map(), pending: [], lastRead: -1, order: 0 };
   const RANK = { sent: 0, delivered: 1, read: 2 };
+  const ICONS = document.body.dataset.icons;  // Flaticon UIcons sprite
+  const ic = (name) => `<svg class="i" aria-hidden="true" focusable="false"><use href="${ICONS}#${name}"></use></svg>`;
 
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function fmt(s) {
@@ -45,7 +47,8 @@
 
   // ------------------------------------------------------------ bubbles
   function ticks(state) {
-    return state === 'sent' ? '<span class="ticks">✓</span>' : `<span class="ticks ${state === 'read' ? 'read' : ''}">✓✓</span>`;
+    if (state === 'sent') return `<span class="ticks" title="Imetumwa">${ic('check')}</span>`;
+    return `<span class="ticks ${state === 'read' ? 'read' : ''}" title="${state === 'read' ? 'Imesomwa' : 'Imefika'}">${ic('ticks')}</span>`;
   }
   function userBubble(wamid, label, iso, state) {
     const el = document.createElement('div');
@@ -58,7 +61,7 @@
     return rec;
   }
   function setTick(rec, state) {
-    if (RANK[state] <= RANK[rec.state]) return;  // ticks only move forward: ✓ → ✓✓ → blue ✓✓
+    if (RANK[state] <= RANK[rec.state]) return;  // ticks only move forward: sent -> delivered -> read (blue)
     rec.state = state;
     const t = rec.el.querySelector('.ticks');
     if (t) t.outerHTML = ticks(state);
@@ -94,18 +97,18 @@
       if (m.type === 'buttons') {
         for (const b of m.buttons) box.appendChild(button(b.title, () => send({ reply_id: b.id, reply_title: b.title, reply_kind: 'button_reply' })));
       } else if (m.type === 'list') {
-        box.appendChild(button('☰ ' + m.button, () => openSheet(m)));
+        box.appendChild(button(m.button, () => openSheet(m), 'menu'));
       } else {
-        box.appendChild(button('🗳️ Piga kura', () => send({ reply_id: 'poll:open', reply_title: 'Piga kura', reply_kind: 'template_button' })));
+        box.appendChild(button('Piga kura', () => send({ reply_id: 'poll:open', reply_title: 'Piga kura', reply_kind: 'template_button' }), 'vote'));
       }
       chat.appendChild(box);
     }
     scroll();
   }
-  function button(label, onClick) {
+  function button(label, onClick, iconName) {
     const b = document.createElement('button');
     b.type = 'button';
-    b.innerHTML = esc(label);
+    b.innerHTML = (iconName ? ic(iconName) : '') + esc(label);
     b.onclick = onClick;
     return b;
   }
@@ -204,6 +207,10 @@
     text.value = '';
     send({ text: value });
   };
+  document.querySelectorAll('[data-say]').forEach((b) => (b.onclick = () => {
+    if (!S.key) { $('new-name').focus(); return; }
+    send({ text: b.dataset.say });
+  }));
   $('reset').onclick = async () => {
     if (!S.key || !confirm('Futa mazungumzo na taarifa za mtumiaji huyu wa majaribio?')) return;
     await fetch('/admin/simulator/api/reset', {

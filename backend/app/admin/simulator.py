@@ -47,7 +47,7 @@ def _split_key(user_key: str) -> tuple[str | None, str | None]:
 async def simulator(request: Request, admin: AdminUser = Depends(current_admin)) -> HTMLResponse:
     async with request.app.state.rt.sessions() as s:
         users = (await s.execute(select(User).where(User.is_test.is_(True)).order_by(User.updated_at.desc()).limit(30))).scalars().all()
-    return page(request, "simulator.html", admin, "simulator", users=users,
+    return await page(request, "simulator.html", admin, "simulator", users=users,
                 new_phone=f"2557{random.randint(10_000_000, 99_999_999)}",
                 new_bsuid=f"TZ.SIM{random.randint(10**11, 10**12 - 1)}")
 

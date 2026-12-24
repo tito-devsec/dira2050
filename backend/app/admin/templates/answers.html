@@ -1,55 +1,59 @@
 {% extends "base.html" %}
+{% from "_ui.html" import icon, page_head %}
 {% block title %}Kagua majibu{% endblock %}
 {% block content %}
-<div class="top">
-  <div><h1>Kagua majibu ya Dira AI</h1><p>Weka alama ya majibu mazuri, ripoti makosa, au sahihisha — jibu lililosahihishwa linakuwa “jibu rasmi”.</p></div>
-  <a class="btn btn-yellow" href="/admin/answers?sample=1&review=unreviewed">🎲 Sampuli ya 20</a>
-</div>
+{% call page_head("Kagua majibu ya Dira AI", "Weka alama ya majibu mazuri, ripoti makosa, au sahihisha. Jibu lililosahihishwa linakuwa “jibu rasmi”.", "Ubora", "review") %}
+  <a class="btn btn-yellow" href="/admin/answers?sample=1&amp;review=unreviewed">{{ icon('shuffle') }}Sampuli ya 20</a>
+{% endcall %}
 
-<form class="card row" method="get" action="/admin/answers">
-  <div><label>Matokeo</label><select name="outcome">
+<form class="panel filter-bar" method="get" action="/admin/answers">
+  <div><label for="f-outcome">Matokeo</label><select id="f-outcome" name="outcome">
     <option value="">Yote</option>
     {% for k, l in [('answered','Imejibiwa'),('curated','Jibu rasmi'),('no_info','Haikupata taarifa'),('off_topic','Nje ya mada'),('refused','Imezuiwa'),('error','Hitilafu')] %}<option value="{{ k }}" {{ 'selected' if outcome == k }}>{{ l }}</option>{% endfor %}
   </select></div>
-  <div><label>Ukaguzi</label><select name="review">
+  <div><label for="f-review">Ukaguzi</label><select id="f-review" name="review">
     <option value="">Yote</option>
     {% for k, l in [('unreviewed','Hayajakaguliwa'),('good','Mazuri'),('flagged','Yameripotiwa'),('corrected','Yamesahihishwa')] %}<option value="{{ k }}" {{ 'selected' if review == k }}>{{ l }}</option>{% endfor %}
   </select></div>
-  <div style="flex:0 0 auto;align-self:flex-end"><button class="btn">Chuja</button></div>
+  <div class="auto"><button class="btn">{{ icon('filter') }}Chuja</button></div>
 </form>
 
 {% for r in rows %}
-<div class="card section">
+<article class="panel section qa-card" id="qa-{{ r.id }}">
   <div class="qa">
     <div>
-      <div class="muted" style="font-size:.8rem">SWALI</div>
+      <div class="lbl">{{ icon('question') }}SWALI</div>
       <div class="q">{{ r.question }}</div>
-      <div class="meta"><span class="badge b-{{ r.outcome }}">{{ r.outcome|label }}</span><span class="badge b-{{ r.review_status }}">{{ r.review_status|label }}</span>
-        <span>{{ r.created_at|local }}</span><span>{{ r.provider }}{% if r.model %} · {{ r.model }}{% endif %}</span><span>{{ (r.latency_ms / 1000)|round(1) }}s</span>
-        {% if r.parts > 1 %}<span>ujumbe {{ r.parts }}</span>{% endif %}</div>
-      {% if r.sources %}<div class="meta">📄 {% for s in r.sources %}{{ s.citation or ('jibu rasmi #' ~ s.curated_id) }}{{ ', ' if not loop.last }}{% endfor %}</div>{% endif %}
-      {% if r.review_note %}<div class="meta">📝 {{ r.review_note }} — {{ r.reviewed_by }}</div>{% endif %}
+      <div class="meta">
+        <span class="badge b-{{ r.outcome }}">{{ r.outcome|label }}</span><span class="badge b-{{ r.review_status }}">{{ r.review_status|label }}</span>
+        <span>{{ icon('clock') }}{{ r.created_at|local }}</span>
+        <span>{{ icon('ai') }}{{ r.provider }}{% if r.model %} · {{ r.model }}{% endif %}</span>
+        <span>{{ icon('speed') }}{{ (r.latency_ms / 1000)|round(1) }}s</span>
+        {% if r.parts > 1 %}<span>{{ icon('typing') }}ujumbe {{ r.parts }}</span>{% endif %}
+      </div>
+      {% if r.sources %}<div class="meta"><span>{{ icon('documents') }}{% for s in r.sources %}{{ s.citation or ('jibu rasmi #' ~ s.curated_id) }}{{ ', ' if not loop.last }}{% endfor %}</span></div>{% endif %}
+      {% if r.review_note %}<div class="meta"><span>{{ icon('pencil') }}{{ r.review_note }} — {{ r.reviewed_by }}</span></div>{% endif %}
     </div>
     <div>
-      <div class="muted" style="font-size:.8rem">JIBU</div>
+      <div class="lbl">{{ icon('answered') }}JIBU</div>
       <div class="a">{{ r.answer }}</div>
-      <details style="margin-top:8px"><summary>Kagua jibu hili</summary>
+      <details class="review"><summary>Kagua jibu hili {{ icon('chevron-down') }}</summary>
         <form method="post" action="/admin/answers/{{ r.id }}/review">
           <input type="hidden" name="csrf" value="{{ csrf }}">
-          <label>Maoni (hiari)</label><input type="text" name="note">
-          <label>Jibu sahihi (kwa “Sahihisha”)</label><textarea name="corrected" rows="3">{{ r.answer }}</textarea>
-          <div class="actions" style="margin-top:8px">
-            <button class="btn btn-sm btn-green" name="verdict" value="good">👍 Zuri</button>
-            <button class="btn btn-sm btn-ghost" name="verdict" value="promote">⭐ Zuri + jibu rasmi</button>
-            <button class="btn btn-sm btn-yellow" name="verdict" value="correct">✏️ Sahihisha</button>
-            <button class="btn btn-sm btn-danger" name="verdict" value="flag">🚩 Ripoti</button>
+          <label for="note-{{ r.id }}">Maoni (hiari)</label><input id="note-{{ r.id }}" type="text" name="note">
+          <label for="fix-{{ r.id }}">Jibu sahihi (kwa “Sahihisha”)</label><textarea id="fix-{{ r.id }}" name="corrected" rows="3">{{ r.answer }}</textarea>
+          <div class="form-actions">
+            <button class="btn btn-sm btn-green" name="verdict" value="good">{{ icon('like') }}Zuri</button>
+            <button class="btn btn-sm btn-ghost" name="verdict" value="promote">{{ icon('curated') }}Zuri + jibu rasmi</button>
+            <button class="btn btn-sm btn-yellow" name="verdict" value="correct">{{ icon('pencil') }}Sahihisha</button>
+            <button class="btn btn-sm btn-danger" name="verdict" value="flag">{{ icon('flag') }}Ripoti</button>
           </div>
         </form>
       </details>
     </div>
   </div>
-</div>
+</article>
 {% else %}
-<div class="card section muted">Hakuna majibu kwenye kichujio hiki.</div>
+<div class="panel section"><p class="empty">{{ icon('check') }} Hakuna majibu kwenye kichujio hiki.</p></div>
 {% endfor %}
 {% endblock %}
