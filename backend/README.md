@@ -145,6 +145,25 @@ docker compose up -d --scale worker=2      # more workers when traffic grows
 `api` serves the webhook and dashboard; `worker` answers conversations; PostgreSQL and Redis are included.
 Without `REDIS_URL` the API runs its own in-process worker (fine for development, single process only).
 
+### HTTPS proxy and visitor IP addresses
+
+The API is published on `127.0.0.1:8000` only, so nothing outside the server can reach it directly. (Docker's
+published ports skip host firewalls such as ufw, so never publish it on all addresses.) Run an HTTPS proxy on the
+same server in front of it, for example Caddy in `/etc/caddy/Caddyfile`:
+
+```
+api.example.com {
+    reverse_proxy 127.0.0.1:8000
+}
+```
+
+The website chatbot's rate limits and the admin login lockout use each visitor's IP address. The app takes it from
+the proxy's `X-Forwarded-For` header, but only for requests that come from Docker's private networks, which is
+where the proxy connects from (`FORWARDED_ALLOW_IPS` in the Dockerfile). If your proxy connects from somewhere
+else, set `FORWARDED_ALLOW_IPS` in `.env` to its address. Never set it to `*`: the app would then believe any
+address a visitor writes in the header. If a CDN such as Cloudflare sits in front of the proxy, configure the
+proxy to trust the CDN's address ranges, or every visitor will look like the CDN.
+
 ## Data and privacy
 
 Tables: `users` (BSUID and/or phone, region, age group, consent, state), `inbound_messages` /

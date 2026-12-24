@@ -3,7 +3,8 @@
 #   worker  — answers conversations with human timing (scale with --scale worker=N)
 #   db      — PostgreSQL 16
 #   redis   — job queue + per-user locks
-# Put HTTPS (Caddy / Nginx / Cloudflare Tunnel) in front of the api on your domain.
+# Put HTTPS (Caddy / Nginx / Cloudflare Tunnel) on this server in front of the api: it forwards to
+# 127.0.0.1:8000 (see README → "HTTPS proxy and visitor IP addresses").
 
 services:
   db:
@@ -41,7 +42,9 @@ services:
       REDIS_URL: redis://redis:6379/0
       RUN_WORKER_IN_API: "false"
     ports:
-      - "${API_PORT:-8000}:8000"
+      # Reachable from this server only, i.e. through the HTTPS proxy. Docker's published ports skip host
+      # firewalls such as ufw, so never publish the api on all addresses.
+      - "127.0.0.1:${API_PORT:-8000}:8000"
     volumes:
       - media:/app/data
     depends_on:
