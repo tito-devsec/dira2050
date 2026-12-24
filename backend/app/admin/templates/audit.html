@@ -1,13 +1,18 @@
 {% extends "base.html" %}
+{% from "_ui.html" import icon, page_head %}
 {% block title %}Kumbukumbu{% endblock %}
 {% block content %}
-<div class="top"><div><h1>Kumbukumbu za hatua</h1><p>Nani aliidhinisha nini, na lini.</p></div></div>
-<div class="card">
-  <table>
-    <tr><th>Wakati</th><th>Mtumiaji</th><th>Hatua</th><th>Kitu</th><th>Maelezo</th></tr>
+{{ page_head("Kumbukumbu za hatua", "Nani aliidhinisha nini, na lini.", "Uwajibikaji", "audit") }}
+<section class="panel">
+  <div class="table-wrap"><table>
+    <thead><tr><th>Wakati</th><th>Mtumiaji</th><th>Hatua</th><th>Maelezo</th></tr></thead>
+    <tbody>
     {% for r in rows %}
-    <tr><td>{{ r.created_at|local }}</td><td>{{ r.actor }}</td><td><span class="badge">{{ r.action }}</span></td><td>{{ r.entity }} {{ r.entity_id or '' }}</td><td><small>{{ r.details or '' }}</small></td></tr>
-    {% else %}<tr><td class="muted">Bado hakuna kumbukumbu.</td></tr>{% endfor %}
-  </table>
-</div>
+    <tr><td><small>{{ r.created_at|local }}</small><br><small>{{ r.created_at|ago }}</small></td><td><b>{{ r.actor }}</b></td>
+      <td>{{ audit_phrase(r.action, r.entity) }} {{ audit_target(r.entity, r.entity_id, r.details) }}</td>
+      <td><span class="badge plain">{{ r.action }}</span>{% if r.details %} <small>{{ r.details }}</small>{% endif %}</td></tr>
+    {% else %}<tr><td colspan="4"><p class="empty">{{ icon('audit') }} Bado hakuna kumbukumbu.</p></td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
 {% endblock %}

@@ -1,73 +1,254 @@
 {% extends "base.html" %}
+{% from "_ui.html" import icon, delta_badge %}
 {% block title %}Muhtasari{% endblock %}
 {% block content %}
-<div class="top">
-  <div><h1>Muhtasari</h1><p>Hali ya Sauti 2050 kwenye WhatsApp — siku 7 zilizopita.</p></div>
-  <a class="btn btn-green" href="/admin/simulator">💬 Jaribu kwenye simulator</a>
+<div class="page-head">
+  <div>
+    <h1>Karibu tena, <em>{{ admin.username }}</em>!</h1>
+    <p>{{ d.today_label }} · Haya ndiyo yanayoendelea kwenye Sauti 2050 katika {{ d.period_label|lower }}.</p>
+  </div>
+  <div class="filters" role="group" aria-label="Vichujio vya muhtasari">
+    <div class="seg-ctl" role="group" aria-label="Kipindi">
+      {% for n in (7, 30) %}<a href="?siku={{ n }}{{ d.test_qs }}" class="{{ 'on' if d.days == n }}"{% if d.days == n %} aria-current="true"{% endif %}>Siku {{ n }}</a>{% endfor %}
+    </div>
+    <div class="seg-ctl" role="group" aria-label="Aina ya data">
+      <a href="?siku={{ d.days }}&amp;majaribio=0" class="{{ 'on' if not d.include_test }}"{% if not d.include_test %} aria-current="true"{% endif %}>Watumiaji halisi</a>
+      <a href="?siku={{ d.days }}&amp;majaribio=1" class="{{ 'on' if d.include_test }}"{% if d.include_test %} aria-current="true"{% endif %}>Pamoja na majaribio</a>
+    </div>
+  </div>
 </div>
+{% if d.include_test %}
+<p class="note">{{ icon('info') }}<span>Takwimu hizi zinajumuisha watumiaji {{ d.users.test }} wa majaribio kutoka simulator{% if d.auto_test %}, kwa sababu bado hakuna watumiaji halisi{% endif %}.</span></p>
+{% endif %}
 
-<div class="grid g4">
-  <div class="card stat"><div class="k">Watumiaji</div><div class="v">{{ stats.users }}</div><div class="s">+{{ stats.new_week }} wiki hii{% if stats.test_users %} · {{ stats.test_users }} wa majaribio hawahesabiwi{% endif %}</div></div>
-  <div class="card stat"><div class="k">Walioridhia</div><div class="v">{{ stats.consented }}</div><div class="s">{{ stats.reminders }} wanapokea vikumbusho</div></div>
-  <div class="card stat"><div class="k">Maswali ya Dira AI</div><div class="v">{{ stats.questions_week }}</div><div class="s">{{ unreviewed }} bado hayajakaguliwa</div></div>
-  <div class="card stat"><div class="k">Muda wa kujibu (wastani)</div><div class="v">{{ stats.median_reply if stats.median_reply is not none else '—' }}{% if stats.median_reply is not none %}<small>s</small>{% endif %}</div><div class="s">pamoja na "typing…" ya kibinadamu</div></div>
-</div>
+<nav class="quick" aria-label="Hatua za haraka">
+  <a class="primary" href="/admin/simulator">{{ icon('simulator') }}<span>Fungua simulator</span></a>
+  <a href="/admin/answers">{{ icon('review') }}<span>Kagua majibu</span></a>
+  <a href="/admin/documents#pakia">{{ icon('upload') }}<span>Pakia hati</span></a>
+  <a href="/admin/curated#ongeza">{{ icon('curated') }}<span>Ongeza jibu rasmi</span></a>
+  <a href="/admin/polls#mpya">{{ icon('vote') }}<span>Andaa kura</span></a>
+  <a href="/admin/tracker">{{ icon('tracker') }}<span>Sasisha Tracker</span></a>
+</nav>
 
-<div class="grid g3 section">
-  <div class="card">
-    <h2>Matokeo ya Dira AI</h2>
-    {% set total = outcomes.values()|sum %}
-    <table>
-      {% for key, label in [('answered','Imejibiwa (na chanzo)'),('curated','Jibu rasmi'),('no_info','Haikupata taarifa'),('off_topic','Nje ya mada'),('refused','Imezuiwa'),('error','Hitilafu')] %}
-      <tr><td><span class="badge b-{{ key }}">{{ label }}</span></td><td class="num">{{ outcomes.get(key, 0) }}</td><td style="width:40%"><div class="bar"><i style="width:{{ (outcomes.get(key,0) / total * 100) if total else 0 }}%"></i></div></td></tr>
+<div class="dash-r1">
+  <section class="panel perf" aria-labelledby="perf-t">
+    <div class="panel-head">
+      <h2 class="panel-title" id="perf-t">Utendaji wa Dira AI</h2>
+      <span class="chip">{{ icon('calendar') }}{{ d.period_label }}</span>
+    </div>
+    <div class="tiles">
+      <div class="tile">
+        <span class="t-label">Watumiaji wapya</span>{{ icon('users', 't-icon') }}
+        <div class="t-value">{{ d.users.new|num }}</div>
+        <div class="t-foot">{{ delta_badge(d.users.delta) }}<span>jumla {{ d.users.total|num }}</span></div>
+      </div>
+      <div class="tile">
+        <span class="t-label">Maswali ya Dira AI</span>{{ icon('question', 't-icon') }}
+        <div class="t-value">{{ d.questions.n|num }}</div>
+        <div class="t-foot">{{ delta_badge(d.questions.delta) }}<span>dhidi ya {{ d.prev_label }}</span></div>
+      </div>
+      <div class="tile" title="Wastani wa kati wa muda wa kujibu, pamoja na ucheleweshaji wa kibinadamu na “typing…”">
+        <span class="t-label">Muda wa kujibu</span>{{ icon('speed', 't-icon') }}
+        <div class="t-value">{% if d.reply.now is not none %}{{ d.reply.now }}<small>s</small>{% else %}—{% endif %}</div>
+        <div class="t-foot">{{ delta_badge(d.reply.delta) }}<span>wastani wa kati</span></div>
+      </div>
+    </div>
+    <div class="rank-grid">
+      <div class="rank green">
+        <div class="rank-head"><h3>Vyanzo vinavyotumika zaidi</h3><a class="circle-btn soft" href="/admin/documents" aria-label="Fungua nyaraka">{{ icon('arrow-up-right') }}</a></div>
+        <ol>
+          {% for r in d.top_sources %}
+          <li><span class="num">{{ '%02d'|format(loop.index) }}</span><span class="thumb">{{ icon('documents') }}</span>
+            <span class="who"><b title="{{ r.name }}">{{ r.name }}</b><small>{{ r.sub }}</small></span><span class="pill">{{ r.n }} {{ 'rejeo' if r.n == 1 else 'marejeo' }}</span></li>
+          {% else %}
+          <li><span class="none">Bado hakuna jibu lenye chanzo katika kipindi hiki.</span></li>
+          {% endfor %}
+        </ol>
+      </div>
+      <div class="rank plain">
+        <div class="rank-head"><h3>Majibu rasmi yanayotumika</h3><a class="circle-btn" href="/admin/curated" aria-label="Fungua majibu rasmi">{{ icon('arrow-up-right') }}</a></div>
+        <ol>
+          {% for r in d.top_curated %}
+          <li><span class="num">{{ '%02d'|format(loop.index) }}</span><span class="thumb">{{ icon('curated') }}</span>
+            <span class="who"><b title="{{ r.name }}">{{ r.name }}</b><small>{{ r.sub }}</small></span><span class="pill">mara {{ r.n }}</span></li>
+          {% else %}
+          <li><span class="none">Hakuna swali lililojibiwa kwa jibu rasmi katika kipindi hiki.</span></li>
+          {% endfor %}
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel activity" aria-labelledby="act-t">
+    <div class="panel-head">
+      <h2 class="panel-title" id="act-t">Shughuli</h2>
+      <a class="link-more" href="/admin/audit">Ona zote <span class="circle-btn">{{ icon('arrow-up-right') }}</span></a>
+    </div>
+    <div class="segs">
+      <div class="segcard black" title="Watumiaji wote; {{ d.users.active_today }} wameandika leo"><span class="s-title">Watumiaji · <b>{{ d.users.total|num }}</b></span><span class="s-chip"><span>{{ d.users.active_today|num }} hai leo</span></span></div>
+      <div class="segcard green" title="Waliokubali sera ya faragha; {{ d.users.reminders }} wanapokea vikumbusho vya kura"><span class="s-title">Walioridhia · <b>{{ d.users.consented|num }}</b></span><span class="s-chip"><span>{{ d.users.reminders|num }} vikumbusho</span></span></div>
+      <div class="segcard light" title="Watumiaji wa majaribio kutoka simulator"><span class="s-title">Majaribio · <b>{{ d.users.test|num }}</b></span><span class="s-chip"><span>simulator</span></span></div>
+    </div>
+    <ul class="feed">
+      {% for e in d.feed %}
+      <li>
+        <span class="av {{ e.kind }}" aria-hidden="true">{{ e.initials }}</span>
+        <span class="txt"><b>{{ e.who }}</b> {{ e.what }} {{ e.detail }}</span>
+        <span class="when">{{ e.when|ago }}</span>
+        {% if e.href %}<a class="go" href="{{ e.href }}" aria-label="Fungua">{{ icon('arrow-up-right') }}</a>{% else %}<span></span>{% endif %}
+      </li>
+      {% else %}
+      <li class="empty">{{ icon('pulse') }} Bado hakuna shughuli. Anzisha mazungumzo kwenye simulator.</li>
       {% endfor %}
-    </table>
-    <p><a class="btn btn-sm btn-ghost" href="/admin/answers?sample=1">Kagua sampuli ya majibu →</a></p>
-  </div>
-  <div class="card">
-    <h2>Watumiaji kwa mkoa</h2>
-    {% set utotal = stats.users %}
-    <table>
-      {% for code, n in regions %}
-      <tr><td>{{ region_name(code) }}</td><td class="num">{{ n }}</td><td style="width:40%"><div class="bar"><i style="width:{{ (n / utotal * 100) if utotal else 0 }}%"></i></div></td></tr>
-      {% else %}<tr><td class="muted">Bado hakuna watumiaji.</td></tr>{% endfor %}
-    </table>
-  </div>
-  <div class="card">
-    <h2>Kundi la umri</h2>
-    <table>
-      {% for code, label in age_groups.items() %}
-      <tr><td>{{ label }}</td><td class="num">{{ ages.get(code, 0) }}</td></tr>
-      {% endfor %}
-      <tr><td class="muted">Haijulikani</td><td class="num">{{ ages.get(None, 0) }}</td></tr>
-    </table>
-  </div>
+    </ul>
+  </section>
 </div>
 
-<div class="grid g3 section">
-  <div class="card">
-    <h2>Kura ya wiki</h2>
-    {% if poll %}
-      <p><b>{{ poll.question }}</b></p>
-      <p>Kura <b>{{ poll_votes }}</b> hadi sasa.</p>
-      <a class="btn btn-sm" href="/admin/polls/{{ poll.id }}">Matokeo kwa mkoa →</a>
+<div class="dash-r2">
+  <section class="panel traffic" aria-labelledby="traffic-t">
+    <div class="panel-head">
+      <h2 class="panel-title" id="traffic-t">Ujumbe na maswali</h2>
+      <span class="chip">{{ icon('calendar') }}{{ d.range_label }}</span>
+    </div>
+    <div class="inset">
+      <div class="hero-row">
+        <div class="hero">
+          <span class="h-label">Ujumbe ulioingia</span>
+          <div class="hero-value">{{ d.traffic.inbound|num }}</div>
+          <div class="h-foot">{{ delta_badge(d.traffic.delta) }}<span>dhidi ya {{ d.prev_label }}</span></div>
+        </div>
+        <div class="mini"><span>Watumiaji walioandika</span><b>{{ d.traffic.active_users|num }}</b></div>
+        <div class="mini"><span>Maswali yaliyojibiwa</span><b>{{ d.traffic.answer_rate }}</b></div>
+        <div class="mini"><span>Ujumbe uliotumwa</span><b>{{ d.traffic.outbound|num }}</b></div>
+      </div>
+      <p class="summary">{{ d.traffic.summary }}</p>
+      <div class="legend-row" aria-hidden="true"><span><i class="key-bar"></i>Ujumbe ulioingia</span><span><i class="key-line"></i>Maswali ya Dira AI</span></div>
+      <div class="chart" role="group" aria-label="Ujumbe ulioingia na maswali ya Dira AI kwa {{ 'siku' if d.days == 7 else 'kipindi cha siku 5' }}; jedwali liko chini.">
+        <div class="chart-plot">
+          {% for t in d.chart.ticks %}<div class="gl" style="bottom: {{ '%.2f'|format(t.pct) }}%"><span>{{ t.v }}</span></div>{% endfor %}
+          <div class="cols">
+            {% for c in d.chart.cols %}
+            <div class="col" tabindex="0" data-tip-title="{{ c.label }}" data-tip='[["Ujumbe ulioingia", {{ c.messages }}, "green"], ["Maswali ya Dira AI", {{ c.questions }}, "blue"]]' aria-label="{{ c.label }}: ujumbe {{ c.messages }}, maswali {{ c.questions }}">
+              <div class="bar" style="height: {{ '%.2f'|format(c.m_pct) }}%">{% if c.show_m %}<span class="cap">{{ c.messages|num }}</span>{% endif %}</div>
+            </div>
+            {% endfor %}
+          </div>
+          <svg class="line-svg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="{{ d.chart.line }}"/></svg>
+          {% for c in d.chart.cols %}<i class="pt" style="left: {{ '%.2f'|format(c.x) }}%; bottom: {{ '%.2f'|format(c.q_pct) }}%"></i>{% endfor %}
+          {% for c in d.chart.cols if c.show_q %}<span class="pt-label" style="left: {{ '%.2f'|format(c.x) }}%; top: {{ '%.2f'|format(100 - c.q_pct) }}%">maswali {{ c.questions|num }}</span>{% endfor %}
+        </div>
+        <div class="chart-x" aria-hidden="true">{% for c in d.chart.cols %}<span>{{ c.label }}</span>{% endfor %}</div>
+      </div>
+      <details class="tableview">
+        <summary>{{ icon('stats') }}Ona kama jedwali</summary>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Kipindi</th><th class="num">Ujumbe ulioingia</th><th class="num">Maswali ya Dira AI</th></tr></thead>
+          <tbody>{% for c in d.chart.cols %}<tr><td>{{ c.label }}</td><td class="num">{{ c.messages|num }}</td><td class="num">{{ c.questions|num }}</td></tr>{% endfor %}</tbody>
+        </table></div>
+      </details>
+    </div>
+  </section>
+
+  <div class="stack">
+    <section class="panel status" aria-labelledby="status-t">
+      <div class="panel-head">
+        <div><h2 class="panel-title" id="status-t">Hali ya majibu</h2><span class="panel-sub">Matokeo ya maswali {{ d.status.total|num }} ya Dira AI</span></div>
+        <a class="circle-btn" href="/admin/answers?review=" aria-label="Majibu yote">{{ icon('arrow-up-right') }}</a>
+      </div>
+      {% if d.status.total %}
+      <div class="segbar" role="group" aria-label="{% for p in d.status.parts if p.n %}{{ p.label }} {{ p.pct }}%{{ ', ' if not loop.last }}{% endfor %}">
+        {% for p in d.status.parts if p.n %}<div class="part {{ p.cls }}" style="flex-grow: {{ p.n }}" tabindex="0" data-tip-title="{{ p.label }}" data-tip='[["{{ p.pct }}% ya maswali", {{ p.n }}, "{{ p.cls[2:] }}"]]'>{% if p.pct >= 14 %}{{ p.pct }}%{% endif %}</div>{% endfor %}
+      </div>
+      {% else %}
+      <div class="segbar empty-bar" aria-hidden="true"></div>
+      {% endif %}
+      <ul class="lg">
+        {% for p in d.status.parts %}<li><i class="dot {{ p.cls }}"></i>{{ p.label }}<b>{{ p.n|num }}</b></li>{% endfor %}
+      </ul>
+    </section>
+
+    <section class="panel attention" aria-labelledby="attn-t">
+      <div class="panel-head"><h2 class="panel-title" id="attn-t">Inahitaji umakini</h2></div>
+      {% set attn = nav['items'] %}
+      {% if attn or d.failed or not d.poll %}
+      <ul class="attn">
+        {% for it in attn %}<li><a href="{{ it.href }}"><span class="n">{{ it.n }}</span><span><span class="t">{{ it.title }}</span><span class="s">{{ it.sub }}</span></span><span class="go">{{ icon('arrow-up-right') }}</span></a></li>{% endfor %}
+        {% if d.failed %}<li><a href="/admin/audit"><span class="n">{{ d.failed }}</span><span><span class="t">Ujumbe haukufika</span><span class="s">Ujumbe ulioshindwa kutumwa katika {{ d.period_label|lower }}</span></span><span class="go">{{ icon('arrow-up-right') }}</span></a></li>{% endif %}
+        {% if not d.poll %}<li><a href="/admin/polls#mpya"><span class="n">{{ icon('polls') }}</span><span><span class="t">Hakuna kura inayoendelea</span><span class="s">Andaa kura ya wiki ili vijana watoe sauti</span></span><span class="go">{{ icon('arrow-up-right') }}</span></a></li>{% endif %}
+      </ul>
+      {% else %}
+      <p class="all-clear">{{ icon('check') }} Kila kitu kiko sawa — hakuna kinachosubiri.</p>
+      {% endif %}
+    </section>
+  </div>
+
+  <section class="sys" aria-labelledby="sys-t">
+    <div class="panel-head">
+      <h2 class="panel-title" id="sys-t">Hali ya mfumo</h2>
+      <a class="link-more" href="/ready" target="_blank" rel="noopener">Ukaguzi {{ icon('arrow-right') }}</a>
+    </div>
+    <div class="sys-state">{{ icon('plug') }}{{ 'Iko hewani kwenye WhatsApp' if d.system.live else 'Inasubiri kuunganishwa' }}</div>
+    <ul class="sys-list">
+      {% for r in d.system.rows %}
+      <li><span class="ic">{{ icon(r.icon) }}</span><span><span class="k">{{ r.k }}</span><span class="v">{{ r.v }}</span></span><span class="st {{ 'live' if r.ok else 'wait' }}" title="{{ 'Imeunganishwa' if r.ok else 'Inasubiri' }}"></span></li>
+      {% endfor %}
+    </ul>
+    <div>
+      <div class="meter-top"><span>Ujumbe uliotumwa {{ d.system.month_label }}</span><span>{{ d.system.month_out|num }} / {{ d.system.month_cap|num }}</span></div>
+      <div class="meter" role="meter" aria-valuemin="0" aria-valuemax="{{ d.system.month_cap }}" aria-valuenow="{{ d.system.month_out }}" aria-label="Ujumbe uliotumwa mwezi huu"><i style="width: {{ '%.1f'|format(d.system.month_pct) }}%"></i></div>
+      <p class="meter-note">Kwa mujibu wa mpango kazi: tangu 1 Okt 2026 Meta inatoza majibu yanayozidi 1,000 kwa mwezi. Watumiaji wa majaribio hawahesabiwi.</p>
+    </div>
+    <div class="golive">
+      {% if d.system.live %}
+      <h3>{{ icon('check') }}Imeunganishwa</h3>
+      <p>Meta Cloud API na moduli ya AI vinafanya kazi. Fuatilia ujumbe usiofika kwenye “Inahitaji umakini”.</p>
+      {% else %}
+      <h3>{{ icon('rocket') }}Tayari kwenda hewani?</h3>
+      <p>Weka <code>WHATSAPP_MODE=meta</code> pamoja na <code>META_ACCESS_TOKEN</code>, <code>META_PHONE_NUMBER_ID</code>, <code>META_APP_SECRET</code> na <code>META_VERIFY_TOKEN</code>; kwa AI weka <code>AI_PROVIDER</code> na ufunguo wake kwenye <code>.env</code>, kisha anzisha upya.</p>
+      {% endif %}
+    </div>
+  </section>
+</div>
+
+<div class="dash-r3">
+  <section class="panel" aria-labelledby="reg-t">
+    <div class="panel-head"><h2 class="panel-title" id="reg-t">{{ icon('marker') }}Watumiaji kwa mkoa</h2></div>
+    {% if d.regions %}
+    <ul class="hlist">
+      {% for name, n in d.regions %}<li><span class="nm">{{ name }}</span><span class="ct">{{ n|num }}</span><span class="track"><i style="width: {{ '%.1f'|format(n / d.region_max * 100) }}%"></i></span></li>{% endfor %}
+    </ul>
+    {% else %}<p class="empty">{{ icon('users') }} Bado hakuna watumiaji.</p>{% endif %}
+  </section>
+  <section class="panel" aria-labelledby="age-t">
+    <div class="panel-head"><h2 class="panel-title" id="age-t">{{ icon('youth') }}Kundi la umri</h2></div>
+    <ul class="hlist blue">
+      {% for name, n in d.ages %}<li><span class="nm">{{ name }}</span><span class="ct">{{ n|num }}</span><span class="track"><i style="width: {{ '%.1f'|format(n / d.age_max * 100) }}%"></i></span></li>{% endfor %}
+    </ul>
+  </section>
+  <section class="panel" aria-labelledby="poll-t">
+    <div class="panel-head"><h2 class="panel-title" id="poll-t">{{ icon('polls') }}Kura ya wiki</h2>{% if d.poll %}<a class="circle-btn" href="/admin/polls/{{ d.poll.id }}" aria-label="Matokeo kamili">{{ icon('arrow-up-right') }}</a>{% endif %}</div>
+    {% if d.poll %}
+      <p class="poll-q">{{ d.poll.question }}</p>
+      <ul class="hlist">
+        {% for o in d.poll.options %}{% set n = d.poll_counts.get(o.id, 0) %}
+        <li><span class="nm">{{ o.label }}</span><span class="ct">{{ n|pct(d.poll_total) }}</span><span class="track"><i style="width: {{ (n / d.poll_total * 100) if d.poll_total else 0 }}%"></i></span></li>
+        {% endfor %}
+      </ul>
+      <p class="hint">Kura {{ d.poll_total|num }} hadi sasa.</p>
     {% else %}
-      <p class="muted">Hakuna kura inayoendelea.</p><a class="btn btn-sm btn-yellow" href="/admin/polls">Andaa kura →</a>
+      <p class="empty">{{ icon('info') }} Hakuna kura inayoendelea.</p>
+      <div class="panel-foot"><a class="btn btn-sm btn-yellow" href="/admin/polls#mpya">{{ icon('plus') }}Andaa kura</a></div>
     {% endif %}
-  </div>
-  <div class="card">
-    <h2>Maktaba ya Dira AI</h2>
-    <p>Nyaraka zilizoidhinishwa: <b>{{ knowledge.documents }}</b>{% if knowledge.pending %} · <span class="badge b-pending">{{ knowledge.pending }} zinasubiri</span>{% endif %}</p>
-    <p>Vifungu: <b>{{ knowledge.passages }}</b> · vyenye embeddings: <b>{{ knowledge.embedded }}</b></p>
-    <p>Majibu rasmi: <b>{{ knowledge.curated }}</b></p>
-    <a class="btn btn-sm btn-ghost" href="/admin/documents">Simamia nyaraka →</a>
-  </div>
-  <div class="card">
-    <h2>Mfumo</h2>
-    <p>WhatsApp: <span class="badge {{ 'b-active' if settings.whatsapp_mode == 'meta' else 'b-pending' }}">{{ 'Meta Cloud API' if settings.whatsapp_mode == 'meta' else 'Simulator (inasubiri Meta)' }}</span></p>
-    <p>AI: <span class="badge {{ 'b-active' if ai_name != 'local' else 'b-pending' }}">{{ {'openai': 'OpenAI · ' ~ settings.openai_model, 'http': 'Moduli ya AI (HTTP)', 'local': 'Ya ndani (inasubiri API)'}[ai_name] }}</span></p>
-    <p>Ujumbe uliotumwa mwezi huu: <b>{{ stats.outbound_month }}</b></p>
-    <p class="muted" style="font-size:.85rem">Kwa mujibu wa mpango kazi: tangu 1 Okt 2026 Meta inatoza majibu yanayozidi 1,000 kwa mwezi.</p>
-  </div>
+  </section>
+  <section class="panel" aria-labelledby="lib-t">
+    <div class="panel-head"><h2 class="panel-title" id="lib-t">{{ icon('library') }}Maktaba ya Dira AI</h2><a class="circle-btn" href="/admin/documents" aria-label="Simamia nyaraka">{{ icon('arrow-up-right') }}</a></div>
+    <div class="libgrid">
+      <div><span>Nyaraka zilizoidhinishwa</span><b>{{ d.library.documents|num }}</b></div>
+      <div><span>Majibu rasmi</span><b>{{ d.library.curated|num }}</b></div>
+      <div><span>Vifungu</span><b>{{ d.library.passages|num }}</b></div>
+      <div><span>Vyenye embeddings</span><b>{{ d.library.embedded|num }}</b></div>
+    </div>
+    {% if d.library.pending %}<p class="hint"><span class="badge b-pending">{{ d.library.pending }} zinasubiri idhini</span></p>{% endif %}
+  </section>
 </div>
 {% endblock %}

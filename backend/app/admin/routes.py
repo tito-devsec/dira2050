@@ -7,18 +7,16 @@ import csv
 import io
 import logging
 import random
-import statistics
-from datetime import timedelta
 from pathlib import Path
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Request, UploadFile
 from fastapi.responses import HTMLResponse, RedirectResponse, Response
-from sqlalchemy import delete, func, select, update
+from sqlalchemy import delete, func, or_, select, update
 
 from ..ai.base import AIError
 from ..bot.charts import sector_image
-from ..bot.copy import TZ, local_now
-from ..bot.polls import active_poll, tally
+from ..bot.copy import TZ
+from ..bot.polls import tally
 from ..bot.regions import AGE_GROUPS, REGIONS
 from ..db import utcnow
 from ..db.models import (
@@ -27,14 +25,11 @@ from ..db.models import (
     Chunk,
     CuratedAnswer,
     Document,
-    Metric,
-    OutboundMessage,
     Poll,
     PollVote,
     QALog,
     ReminderRun,
     Sector,
-    User,
 )
 from ..knowledge.index import to_blob
 from ..knowledge.ingest import IngestError, create_document, embed_missing
@@ -48,6 +43,7 @@ from .auth import (
     throttle,
     verify_password,
 )
+from .insights import build_dashboard, nav_state
 from .templating import templates
 
 log = logging.getLogger("sauti.admin")
@@ -59,13 +55,14 @@ MAX_UPLOAD = 40 * 1024 * 1024
 # ---------------------------------------------------------------- helpers
 
 
-def page(request: Request, name: str, admin: AdminUser | None, active: str, **ctx) -> HTMLResponse:  # noqa: ANN003
+async def page(request: Request, name: str, admin: AdminUser | None, active: str, **ctx) -> HTMLResponse:  # noqa: ANN003
     flashes = request.session.pop("flash", [])
     rt = request.app.state.rt
+    nav = await nav_state(rt.sessions) if admin is not None else {"items": [], "total": 0}
     return templates.TemplateResponse(
         request, name,
         {"admin": admin, "active": active, "csrf": csrf_token(request), "flashes": flashes, "settings": rt.settings,
-         "ai_name": rt.ai.name, **ctx},
+         "ai_name": rt.ai.name, "nav": nav, **ctx},
     )
 
 
@@ -91,7 +88,7 @@ def rt_of(request: Request):  # noqa: ANN201
 
 @router.get("/login", response_class=HTMLResponse)
 async def login_form(request: Request) -> HTMLResponse:
-    return page(request, "login.html", None, "login")
+    return await page(request, "login.html", None, "login")
 
 
 @router.post("/login")
@@ -123,42 +120,38 @@ async def logout(request: Request, csrf: str = Form("")) -> Response:
 
 
 @router.get("", response_class=HTMLResponse)
-async def dashboard(request: Request, admin: AdminUser = Depends(current_admin)) -> HTMLResponse:
-    rt = rt_of(request)
-    now = utcnow()
-    week = now - timedelta(days=7)
-    month_start = local_now().replace(day=1, hour=0, minute=0, second=0, microsecond=0)
-    async with rt.sessions() as s:
-        real = User.is_test.is_(False)
-        stats = {
-            "users": (await s.execute(select(func.count(User.id)).where(real))).scalar_one(),
-            "test_users": (await s.execute(select(func.count(User.id)).where(User.is_test.is_(True)))).scalar_one(),
-            "new_week": (await s.execute(select(func.count(User.id)).where(real, User.created_at >= week))).scalar_one(),
-            "consented": (await s.execute(select(func.count(User.id)).where(real, User.consent == "granted"))).scalar_one(),
-            "reminders": (await s.execute(select(func.count(User.id)).where(real, User.reminders_opt_in.is_(True)))).scalar_one(),
-            "questions_week": (await s.execute(select(func.count(QALog.id)).where(QALog.created_at >= week))).scalar_one(),
-            "outbound_month": (await s.execute(select(func.count(OutboundMessage.id)).where(OutboundMessage.created_at >= month_start))).scalar_one(),
-        }
-        latencies = (await s.execute(select(Metric.value).where(Metric.name == "reply_seconds", Metric.created_at >= week)
-                                     .order_by(Metric.id.desc()).limit(3000))).scalars().all()
-        stats["median_reply"] = round(statistics.median(latencies), 1) if latencies else None
-        outcomes = dict((await s.execute(select(QALog.outcome, func.count(QALog.id)).where(QALog.created_at >= week)
-                                         .group_by(QALog.outcome))).all())
-        regions = (await s.execute(select(User.region_code, func.count(User.id)).where(real).group_by(User.region_code)
-                                   .order_by(func.count(User.id).desc()).limit(12))).all()
-        ages = dict((await s.execute(select(User.age_group, func.count(User.id)).where(real).group_by(User.age_group))).all())
-        poll = await active_poll(s)
-        poll_votes = (await tally(s, poll))[1] if poll else 0
-        knowledge = {
-            "documents": (await s.execute(select(func.count(Document.id)).where(Document.status == "approved"))).scalar_one(),
-            "pending": (await s.execute(select(func.count(Document.id)).where(Document.status == "pending"))).scalar_one(),
-            "passages": len(rt.knowledge.passages),
-            "embedded": sum(1 for p in rt.knowledge.passages if p.embedding is not None),
-            "curated": len(rt.knowledge.curated),
-        }
-        unreviewed = (await s.execute(select(func.count(QALog.id)).where(QALog.review_status == "unreviewed"))).scalar_one()
-    return page(request, "dashboard.html", admin, "dashboard", stats=stats, outcomes=outcomes, regions=regions, ages=ages,
-                age_groups=AGE_GROUPS, poll=poll, poll_votes=poll_votes, knowledge=knowledge, unreviewed=unreviewed)
+async def dashboard(request: Request, admin: AdminUser = Depends(current_admin), siku: str = "7",
+                    majaribio: str | None = None) -> HTMLResponse:
+    days = int(siku) if siku.isdigit() else 7  # build_dashboard falls back to 7 for anything but 7 or 30
+    include_test = None if majaribio not in ("0", "1") else majaribio == "1"
+    data = await build_dashboard(rt_of(request), days=days, include_test=include_test)
+    return await page(request, "dashboard.html", admin, "dashboard", d=data)
+
+
+# ----------------------------------------------------------------- search
+
+
+@router.get("/search", response_class=HTMLResponse)
+async def search(request: Request, admin: AdminUser = Depends(current_admin), q: str = "") -> HTMLResponse:
+    term = q.strip()[:80]
+    results: dict[str, list] = {"answers": [], "curated": [], "documents": [], "polls": []}
+    if len(term) >= 2:
+        pattern = "%" + term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+
+        def has(*cols):  # noqa: ANN002, ANN202
+            return or_(*(c.ilike(pattern, escape="\\") for c in cols))
+
+        async with rt_of(request).sessions() as s:
+            results["answers"] = (await s.execute(select(QALog).where(has(QALog.question, QALog.answer))
+                                                  .order_by(QALog.created_at.desc()).limit(12))).scalars().all()
+            results["curated"] = (await s.execute(select(CuratedAnswer).where(has(CuratedAnswer.question, CuratedAnswer.answer))
+                                                  .limit(8))).scalars().all()
+            results["documents"] = (await s.execute(select(Document).where(has(Document.title, Document.short_title))
+                                                    .limit(8))).scalars().all()
+            results["polls"] = (await s.execute(select(Poll).where(has(Poll.question))
+                                                .order_by(Poll.created_at.desc()).limit(8))).scalars().all()
+    total = sum(len(v) for v in results.values())
+    return await page(request, "search.html", admin, "search", q=term, results=results, total=total)
 
 
 # -------------------------------------------------------------- documents
@@ -170,7 +163,7 @@ async def documents(request: Request, admin: AdminUser = Depends(current_admin))
         docs = (await s.execute(select(Document).order_by(Document.created_at.desc()))).scalars().all()
         embedded = dict((await s.execute(select(Chunk.document_id, func.count(Chunk.id)).where(Chunk.embedding.is_not(None))
                                          .group_by(Chunk.document_id))).all())
-    return page(request, "documents.html", admin, "documents", docs=docs, embedded=embedded)
+    return await page(request, "documents.html", admin, "documents", docs=docs, embedded=embedded)
 
 
 @router.post("/documents")
@@ -243,7 +236,7 @@ async def document_action(request: Request, doc_id: int, action: str, admin: Adm
     await rt.knowledge.refresh(rt.sessions, force=True)
     if action in ("approve", "embed"):
         _embed_in_background(request)
-    flash(request, {"approve": "Hati imeidhinishwa ✅ Dira AI itaitumia sasa.", "reject": "Hati imekataliwa.",
+    flash(request, {"approve": "Hati imeidhinishwa. Dira AI itaitumia sasa.", "reject": "Hati imekataliwa.",
                     "archive": "Hati imehifadhiwa kando.", "restore": "Hati imerudishwa kwa ukaguzi.",
                     "delete": "Hati imefutwa.", "embed": "Embeddings zinaandaliwa…"}.get(action, "Sawa."))
     return back("/admin/documents")
@@ -257,7 +250,7 @@ async def polls_page(request: Request, admin: AdminUser = Depends(current_admin)
     async with rt_of(request).sessions() as s:
         rows = (await s.execute(select(Poll).order_by(Poll.created_at.desc()))).scalars().all()
         votes = dict((await s.execute(select(PollVote.poll_id, func.count(PollVote.id)).group_by(PollVote.poll_id))).all())
-    return page(request, "polls.html", admin, "polls", polls=rows, votes=votes)
+    return await page(request, "polls.html", admin, "polls", polls=rows, votes=votes)
 
 
 @router.post("/polls")
@@ -301,7 +294,7 @@ async def poll_action(request: Request, poll_id: int, action: str, admin: AdminU
             return back("/admin/polls")
         await audit(s, admin, action, "poll", poll_id)
         await s.commit()
-    flash(request, {"approve": "Kura imeidhinishwa.", "activate": "Kura imewashwa — vijana wanaweza kupiga kura sasa 🗳️",
+    flash(request, {"approve": "Kura imeidhinishwa.", "activate": "Kura imewashwa — vijana wanaweza kupiga kura sasa.",
                     "close": "Kura imefungwa.", "delete": "Rasimu imefutwa."}[action])
     return back("/admin/polls")
 
@@ -330,7 +323,7 @@ async def poll_results(request: Request, poll_id: int, admin: AdminUser = Depend
         if poll is None:
             raise HTTPException(404)
         data = await _poll_breakdown(s, poll)
-    return page(request, "poll_results.html", admin, "polls", poll=poll, min_votes=rt_of(request).settings.poll_min_regional_votes, **data)
+    return await page(request, "poll_results.html", admin, "polls", poll=poll, min_votes=rt_of(request).settings.poll_min_regional_votes, **data)
 
 
 @router.get("/polls/{poll_id}/export.csv")
@@ -365,7 +358,7 @@ async def answers(request: Request, admin: AdminUser = Depends(current_admin), o
         rows = list((await s.execute(stmt.order_by(QALog.created_at.desc()).limit(400 if sample else 60))).scalars().all())
     if sample and rows:
         rows = random.sample(rows, min(20, len(rows)))
-    return page(request, "answers.html", admin, "answers", rows=rows, outcome=outcome, review=review, sample=sample)
+    return await page(request, "answers.html", admin, "answers", rows=rows, outcome=outcome, review=review, sample=sample)
 
 
 @router.post("/answers/{qa_id}/review")
@@ -409,7 +402,7 @@ async def _embed_curated(rt, curated: CuratedAnswer) -> None:  # noqa: ANN001
 async def curated(request: Request, admin: AdminUser = Depends(current_admin)) -> HTMLResponse:
     async with rt_of(request).sessions() as s:
         rows = (await s.execute(select(CuratedAnswer).order_by(CuratedAnswer.status, CuratedAnswer.updated_at.desc()))).scalars().all()
-    return page(request, "curated.html", admin, "curated", rows=rows)
+    return await page(request, "curated.html", admin, "curated", rows=rows)
 
 
 @router.post("/curated")
@@ -426,7 +419,7 @@ async def create_curated(request: Request, admin: AdminUser = Depends(current_ad
         await audit(s, admin, "create", "curated", row.id)
         await s.commit()
     await rt.knowledge.refresh(rt.sessions, force=True)
-    flash(request, "Jibu limeidhinishwa ✅ Litatumika maswali yanayofanana yakiulizwa.")
+    flash(request, "Jibu limeidhinishwa. Litatumika maswali yanayofanana yakiulizwa.")
     return back("/admin/curated")
 
 
@@ -458,7 +451,7 @@ async def tracker_page(request: Request, admin: AdminUser = Depends(current_admi
     for sec in sectors:
         path = sector_image(sec, rt.settings.media_dir)
         previews[sec.slug] = "/media/" + path.relative_to(rt.settings.media_dir).as_posix()
-    return page(request, "tracker.html", admin, "tracker", sectors=sectors, previews=previews)
+    return await page(request, "tracker.html", admin, "tracker", sectors=sectors, previews=previews)
 
 
 @router.post("/tracker/{slug}")
@@ -507,7 +500,7 @@ async def reminders_page(request: Request, admin: AdminUser = Depends(current_ad
     async with rt.sessions() as s:
         runs = (await s.execute(select(ReminderRun).order_by(ReminderRun.started_at.desc()).limit(20))).scalars().all()
     weekdays = ["Jumatatu", "Jumanne", "Jumatano", "Alhamisi", "Ijumaa", "Jumamosi", "Jumapili"]
-    return page(request, "reminders.html", admin, "reminders", preview=preview, runs=runs,
+    return await page(request, "reminders.html", admin, "reminders", preview=preview, runs=runs,
                 weekday=weekdays[rt.settings.reminder_weekday % 7])
 
 
@@ -521,7 +514,7 @@ async def reminders_send(request: Request, admin: AdminUser = Depends(current_ad
         log.info("manual reminders by %s: %s", admin.username, report)
 
     asyncio.create_task(job())
-    flash(request, "Vikumbusho vinatumwa sasa hivi 🔔 Onyesha upya ukurasa kuona matokeo.")
+    flash(request, "Vikumbusho vinatumwa sasa hivi. Onyesha upya ukurasa kuona matokeo.")
     return back("/admin/reminders")
 
 
@@ -532,7 +525,7 @@ async def reminders_send(request: Request, admin: AdminUser = Depends(current_ad
 async def audit_page(request: Request, admin: AdminUser = Depends(current_admin)) -> HTMLResponse:
     async with rt_of(request).sessions() as s:
         rows = (await s.execute(select(AuditLog).order_by(AuditLog.created_at.desc()).limit(200))).scalars().all()
-    return page(request, "audit.html", admin, "audit", rows=rows)
+    return await page(request, "audit.html", admin, "audit", rows=rows)
 
 
 # --------------------------------------------------------------- bootstrap

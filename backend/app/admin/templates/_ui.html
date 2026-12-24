@@ -1,0 +1,26 @@
+{# Shared pieces. Icons are Flaticon UIcons ("Uicons by Flaticon"), see static/icons.svg. #}
+{% macro icon(name, cls='') -%}
+<svg class="i{{ ' ' ~ cls if cls }}" aria-hidden="true" focusable="false"><use href="{{ asset('icons.svg') }}#{{ name }}"></use></svg>
+{%- endmacro %}
+
+{% macro logo(word=True) -%}
+<span class="logo"><svg class="logo-mark" viewBox="0 0 32 32" aria-hidden="true"><path class="lb" d="M8 3h16a6 6 0 0 1 6 6v10a6 6 0 0 1-6 6H13l-6.2 4.6A1 1 0 0 1 5.2 29V24.3A6 6 0 0 1 2 19V9a6 6 0 0 1 6-6Z"/><rect class="lr" x="8.5" y="11" width="3" height="6" rx="1.5"/><rect class="lr" x="13.5" y="7.5" width="3" height="13" rx="1.5"/><rect class="lr" x="18.5" y="9.5" width="3" height="9" rx="1.5"/><rect class="lr" x="23.5" y="12" width="2.6" height="4" rx="1.3"/></svg>{% if word %}<span class="logo-word">sauti<em>2050</em></span>{% else %}<span class="sr-only">Sauti 2050</span>{% endif %}</span>
+{%- endmacro %}
+
+{% macro delta_badge(d) -%}
+{%- if d -%}
+<span class="delta {{ d.kind }}" title="Mabadiliko ukilinganisha na kipindi kilichotangulia">{% if d.dir == 'up' and d.kind != 'new' %}{{ icon('arrow-up') }}{% elif d.dir == 'down' %}{{ icon('arrow-down') }}{% endif %}{{ d.text }}</span>
+{%- endif -%}
+{%- endmacro %}
+
+{% macro page_head(title, text='', eyebrow='', eyebrow_icon='') -%}
+<div class="page-head">
+  <div>
+    {% if eyebrow %}<div class="eyebrow">{% if eyebrow_icon %}{{ icon(eyebrow_icon) }}{% endif %}{{ eyebrow }}</div>{% endif %}
+    <h1>{{ title }}</h1>
+    {% if text %}<p>{{ text }}</p>{% endif %}
+  </div>
+  {% if caller %}<div class="head-actions">{{ caller() }}</div>{% endif %}
+</div>
+{%- endmacro %}
+

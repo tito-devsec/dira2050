@@ -1,41 +1,74 @@
+{% from "_ui.html" import icon, logo %}
 <!doctype html>
 <html lang="sw">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf-token" content="{{ csrf }}">
+  <meta name="theme-color" content="#1eb53a">
   <title>{% block title %}Dashibodi{% endblock %} · Sauti 2050</title>
-  <link rel="icon" href="/admin/static/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/admin/static/admin.css">
+  <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
+  <link rel="preload" href="/admin/static/fonts/bricolage-latin.woff2?v=1" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ asset('admin.css') }}">
   {% block head %}{% endblock %}
 </head>
-<body>
-<div class="shell">
-  <aside class="side">
-    <div class="brand"><span class="brand-mark">S</span> sauti<em>2050</em></div>
-    <div class="flag"></div>
+<body data-icons="{{ asset('icons.svg') }}">
+<a class="skip" href="#content">Ruka hadi maudhui</a>
+<div class="app">
+  <aside class="sidebar" aria-label="Menyu kuu">
+    <a class="brand" href="/admin" aria-label="Sauti 2050 — muhtasari">{{ logo() }}</a>
     <nav class="nav">
-      <a href="/admin" class="{{ 'on' if active == 'dashboard' }}">📊 Muhtasari</a>
-      <a href="/admin/simulator" class="{{ 'on' if active == 'simulator' }}">💬 Simulator</a>
-      <a href="/admin/answers" class="{{ 'on' if active == 'answers' }}">✅ Kagua majibu</a>
-      <a href="/admin/documents" class="{{ 'on' if active == 'documents' }}">📄 Nyaraka</a>
-      <a href="/admin/curated" class="{{ 'on' if active == 'curated' }}">⭐ Majibu rasmi</a>
-      <a href="/admin/polls" class="{{ 'on' if active == 'polls' }}">🗳️ Kura</a>
-      <a href="/admin/tracker" class="{{ 'on' if active == 'tracker' }}">📈 Dira Tracker</a>
-      <a href="/admin/reminders" class="{{ 'on' if active == 'reminders' }}">🔔 Vikumbusho</a>
-      <a href="/admin/audit" class="{{ 'on' if active == 'audit' }}">🧾 Kumbukumbu</a>
+      {% for key, href, ic, label, counter in NAV %}{% set count = nav[counter] if counter else 0 %}
+      <a href="{{ href }}" class="{{ 'on' if active == key }}"{% if active == key %} aria-current="page"{% endif %} title="{{ label }}">{{ icon(ic) }}<span class="lbl">{{ label }}</span>{% if count %}<span class="count" aria-label="{{ count }} zinasubiri">{{ count if count < 100 else '99+' }}</span>{% endif %}</a>
+      {% endfor %}
     </nav>
     <div class="side-foot">
-      <span class="side-info">WhatsApp: <b>{{ settings.whatsapp_mode }}</b> · AI: <b>{{ ai_name }}</b></span><br>
-      <span class="side-user">{{ admin.username }}</span>
-      <form method="post" action="/admin/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn btn-sm btn-ghost">Toka</button></form>
+      <a class="side-link accent" href="/faragha" target="_blank" rel="noopener" title="Sera ya faragha">{{ icon('privacy') }}<span class="lbl">Sera ya faragha</span></a>
+      <form method="post" action="/admin/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="side-link" title="Toka">{{ icon('logout') }}<span class="lbl">Toka</span></button></form>
     </div>
   </aside>
-  <main class="main">
-    {% for kind, text in flashes %}<div class="flash {{ kind }}">{{ text }}</div>{% endfor %}
+
+  <header class="topbar">
+    <a class="brand-mini" href="/admin" aria-label="Sauti 2050 — muhtasari">{{ logo() }}</a>
+    <form class="search" role="search" action="/admin/search" method="get">
+      {{ icon('search') }}
+      <input id="q" type="search" name="q" value="{{ q or '' }}" placeholder="Tafuta maswali, nyaraka, kura…" aria-label="Tafuta kwenye dashibodi" autocomplete="off" maxlength="80">
+      <kbd aria-hidden="true">Ctrl K</kbd>
+    </form>
+    <div class="top-actions">
+      <a class="icon-round only-mobile" href="/admin/search" aria-label="Tafuta">{{ icon('search') }}</a>
+      <details class="pop notif">
+        <summary class="icon-round" aria-label="Arifa: {{ nav.total }}">{{ icon('bell') }}{% if nav.total %}<span class="dot-count">{{ nav.total if nav.total < 100 else '99+' }}</span>{% endif %}</summary>
+        <div class="pop-panel">
+          <div class="pop-head">Inahitaji umakini<span>{{ nav.total }}</span></div>
+          {% for it in nav['items'] %}
+          <a class="pop-item" href="{{ it.href }}"><span class="n">{{ it.n }}</span><span><b>{{ it.title }}</b><small>{{ it.sub }}</small></span>{{ icon('arrow-right') }}</a>
+          {% else %}
+          <p class="pop-empty">{{ icon('check') }} Hakuna kinachosubiri. Kazi nzuri!</p>
+          {% endfor %}
+        </div>
+      </details>
+      <details class="pop me">
+        <summary aria-label="Akaunti yako"><span class="avatar" aria-hidden="true">{{ admin.username[:1]|upper }}</span><span class="me-txt"><b>{{ admin.username }}</b><small>{{ role_label(admin.role) }}</small></span>{{ icon('chevron-down') }}</summary>
+        <div class="pop-panel">
+          <div class="pop-meta"><b>{{ admin.username }}</b> · {{ role_label(admin.role) }}<br>WhatsApp: <b>{{ settings.whatsapp_mode }}</b> · AI: <b>{{ ai_name }}</b></div>
+          <a class="pop-item" href="/faragha" target="_blank" rel="noopener">{{ icon('privacy') }}<span>Sera ya faragha</span><span></span></a>
+          <form method="post" action="/admin/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="pop-item">{{ icon('logout') }}<span>Toka</span><span></span></button></form>
+        </div>
+      </details>
+    </div>
+  </header>
+
+  <main class="content" id="content">
+    {% for kind, text in flashes %}<div class="flash {{ kind }}" role="status">{{ icon('warning' if kind == 'error' else 'check') }}<span>{{ text }}</span></div>{% endfor %}
     {% block content %}{% endblock %}
+    <footer class="site-foot">
+      <span>Sauti 2050 · Dashibodi ya wafanyakazi</span>
+      <span>Ikoni: <a href="https://www.flaticon.com/uicons" target="_blank" rel="noopener">Uicons by Flaticon</a></span>
+    </footer>
   </main>
 </div>
+<script src="{{ asset('admin.js') }}" defer></script>
 {% block scripts %}{% endblock %}
 </body>
 </html>

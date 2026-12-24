@@ -80,7 +80,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             response.headers.setdefault("X-Frame-Options", "DENY")
             response.headers.setdefault("X-Content-Type-Options", "nosniff")
             response.headers.setdefault("Referrer-Policy", "same-origin")
-            response.headers.setdefault("Cache-Control", "no-store")
+            if request.url.path.startswith("/admin/static/"):
+                # Templates link assets with a content hash (?v=…), so those copies never change.
+                versioned = "v" in request.query_params
+                response.headers.setdefault("Cache-Control", "public, max-age=31536000, immutable" if versioned else "no-cache")
+            else:
+                response.headers.setdefault("Cache-Control", "no-store")
         return response
 
     @app.exception_handler(LoginRequired)

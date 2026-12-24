@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_ui.html" import icon, page_head %}
+{% block title %}Tafuta{% endblock %}
+{% block content %}
+{% if q|length >= 2 %}
+{{ page_head("Matokeo ya “" ~ q ~ "”", total ~ (" tokeo" if total == 1 else " matokeo") ~ " kwenye maswali, majibu rasmi, nyaraka na kura.", "Tafuta", "search") }}
+{% else %}
+{{ page_head("Tafuta", "Andika angalau herufi 2 kutafuta maswali ya watumiaji, majibu rasmi, nyaraka na kura.", "Tafuta", "search") }}
+{% endif %}
+
+<form class="panel search-page" role="search" action="/admin/search" method="get">
+  <div class="field">{{ icon('search') }}<input type="search" name="q" value="{{ q }}" placeholder="Tafuta maswali, nyaraka, kura…" aria-label="Neno la kutafuta" maxlength="80"{% if not q %} autofocus{% endif %}></div>
+  <button class="btn">Tafuta</button>
+</form>
+
+{% for key, title, ic in [('answers', 'Maswali na majibu ya Dira AI', 'question'), ('curated', 'Majibu rasmi', 'curated'), ('documents', 'Nyaraka', 'documents'), ('polls', 'Kura', 'polls')] %}
+{% if results[key] %}
+<section class="panel section" aria-labelledby="r-{{ key }}">
+  <div class="panel-head"><h2 class="panel-title" id="r-{{ key }}">{{ icon(ic) }}{{ title }}<span class="panel-sub">· {{ results[key]|length }}</span></h2></div>
+  <ul class="result-list">
+    {% for r in results[key] %}
+    {% if key == 'answers' %}
+    <li><a href="/admin/answers?review=#qa-{{ r.id }}"><span class="ic">{{ icon('question') }}</span><span><b>{{ r.question|hl(q) }}</b><small>{{ r.answer|truncate(150)|hl(q) }}</small></span><span class="badge b-{{ r.outcome }}">{{ r.outcome|label }}</span></a></li>
+    {% elif key == 'curated' %}
+    <li><a href="/admin/curated"><span class="ic">{{ icon('curated') }}</span><span><b>{{ r.question|hl(q) }}</b><small>{{ r.answer|truncate(150)|hl(q) }}</small></span><span class="badge b-{{ r.status }}">{{ r.status|label }}</span></a></li>
+    {% elif key == 'documents' %}
+    <li><a href="/admin/documents"><span class="ic">{{ icon('documents') }}</span><span><b>{{ r.title|hl(q) }}</b><small>Chanzo: “{{ r.short_title|hl(q) }}” · vifungu {{ r.chunk_count }}</small></span><span class="badge b-{{ r.status }}">{{ r.status|label }}</span></a></li>
+    {% else %}
+    <li><a href="/admin/polls/{{ r.id }}"><span class="ic">{{ icon('polls') }}</span><span><b>{{ r.question|hl(q) }}</b><small>Imeundwa {{ r.created_at|local }}</small></span><span class="badge b-{{ r.status }}">{{ r.status|label }}</span></a></li>
+    {% endif %}
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+{% endfor %}
+
+{% if q|length >= 2 and not total %}
+<div class="panel section"><p class="empty">{{ icon('search') }} Hakuna kilichopatikana kwa “{{ q }}”. Jaribu neno jingine au angalia tahajia.</p></div>
+{% endif %}
+{% endblock %}

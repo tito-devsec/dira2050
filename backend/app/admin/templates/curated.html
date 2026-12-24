@@ -1,31 +1,35 @@
 {% extends "base.html" %}
+{% from "_ui.html" import icon, page_head %}
 {% block title %}Majibu rasmi{% endblock %}
 {% block content %}
-<div class="top"><div><h1>Majibu rasmi</h1><p>Swali linalofanana sana na mojawapo ya haya hujibiwa kwa jibu hili moja kwa moja — bila gharama ya AI, na kwa usahihi uliohakikiwa.</p></div></div>
+{{ page_head("Majibu rasmi", "Swali linalofanana sana na mojawapo ya haya hujibiwa kwa jibu hili moja kwa moja — bila gharama ya AI, na kwa usahihi uliohakikiwa.", "Maktaba ya Dira AI", "curated") }}
 
-<form class="card" method="post" action="/admin/curated">
-  <h2>Ongeza jibu rasmi</h2>
+<form class="panel" id="ongeza" method="post" action="/admin/curated">
+  <div class="panel-head"><h2 class="panel-title">{{ icon('plus') }}Ongeza jibu rasmi</h2></div>
   <input type="hidden" name="csrf" value="{{ csrf }}">
   <div class="row">
-    <div><label>Swali (andika njia mbalimbali za kuuliza)</label><input type="text" name="question" required></div>
-    <div style="max-width:260px"><label>Chanzo (hiari)</label><input type="text" name="source_note" maxlength="200" placeholder="Dira 2050, uk. 9"></div>
+    <div><label for="c-q">Swali (andika njia mbalimbali za kuuliza)</label><input id="c-q" type="text" name="question" required></div>
+    <div class="narrow" style="flex-basis:260px"><label for="c-src">Chanzo (hiari)</label><input id="c-src" type="text" name="source_note" maxlength="200" placeholder="Dira 2050, uk. 9"></div>
   </div>
-  <label>Jibu (fupi, kwa Kiswahili rahisi)</label><textarea name="answer" rows="3" required></textarea>
-  <p><button class="btn btn-green">Idhinisha jibu</button></p>
+  <label for="c-a">Jibu (fupi, kwa Kiswahili rahisi)</label><textarea id="c-a" name="answer" rows="3" required></textarea>
+  <div class="form-actions"><button class="btn btn-green">{{ icon('check') }}Idhinisha jibu</button></div>
 </form>
 
-<div class="card section">
-  <table>
-    <tr><th>Swali</th><th>Jibu</th><th class="num">Limetumika</th><th>Hali</th><th></th></tr>
+<section class="panel section">
+  <div class="panel-head"><h2 class="panel-title">{{ icon('curated') }}Majibu yote<span class="panel-sub">· {{ rows|length }}</span></h2></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Swali</th><th>Jibu</th><th class="num">Limetumika</th><th>Hali</th><th></th></tr></thead>
+    <tbody>
     {% for r in rows %}
     <tr>
-      <td style="width:28%"><b>{{ r.question }}</b>{% if r.source_note %}<br><small>📄 {{ r.source_note }}</small>{% endif %}</td>
+      <td style="width:28%"><b>{{ r.question }}</b>{% if r.source_note %}<br><small>{{ icon('documents') }} {{ r.source_note }}</small>{% endif %}</td>
       <td style="white-space:pre-wrap">{{ r.answer }}</td>
       <td class="num">{{ r.times_used }}</td>
-      <td><span class="badge b-{{ r.status }}">{{ r.status }}</span></td>
-      <td><form method="post" action="/admin/curated/{{ r.id }}/{{ 'archive' if r.status == 'approved' else 'restore' }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn btn-sm btn-ghost">{{ 'Weka kando' if r.status == 'approved' else 'Rudisha' }}</button></form></td>
+      <td><span class="badge b-{{ r.status }}">{{ r.status|label }}</span></td>
+      <td><form method="post" action="/admin/curated/{{ r.id }}/{{ 'archive' if r.status == 'approved' else 'restore' }}"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn btn-sm btn-ghost">{{ icon('archive' if r.status == 'approved' else 'restore') }}{{ 'Weka kando' if r.status == 'approved' else 'Rudisha' }}</button></form></td>
     </tr>
-    {% else %}<tr><td class="muted">Bado hakuna majibu rasmi.</td></tr>{% endfor %}
-  </table>
-</div>
+    {% else %}<tr><td colspan="5"><p class="empty">{{ icon('curated') }} Bado hakuna majibu rasmi.</p></td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</section>
 {% endblock %}
