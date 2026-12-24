@@ -11,6 +11,8 @@ from sqlalchemy import select
 
 from ..ai.base import AIError, AnswerRequest, SourcePassage, Turn
 from ..db.models import CuratedAnswer, QALog
+from ..knowledge.index import Hit
+from ..knowledge.text import detect_language
 from ..whatsapp.types import Button, OutButtons, OutText
 from . import copy as C
 from .context import Ctx
@@ -20,22 +22,43 @@ from .splitter import split_message
 log = logging.getLogger("sauti.dira_ai")
 
 
-def format_citation(passages: list[SourcePassage]) -> str:
-    """"Dira 2050, uk. 9 na 52" / "Dira 2050, uk. 9; Vision 2050, uk. viii"."""
-    grouped: OrderedDict[str, list[str]] = OrderedDict()
+def citation_groups(passages: list[SourcePassage], lang: str = "sw") -> list[tuple[str, str]]:
+    """[("Dira 2050, uk. 9 na 52", url), …] — one entry per source document."""
+    page, joiner = ("p.", "and") if lang == "en" else ("uk.", "na")
+    grouped: OrderedDict[str, tuple[list[str], str | None]] = OrderedDict()
     for p in passages:
-        pages = grouped.setdefault(p.short_title, [])
+        pages, _ = grouped.setdefault(p.short_title, ([], p.source_url))
         if p.page_label and p.page_label not in pages:
             pages.append(p.page_label)
-    parts = []
-    for title, pages in grouped.items():
+    out = []
+    for title, (pages, url) in grouped.items():
         if not pages:
-            parts.append(title)
+            out.append((title, url))
         elif len(pages) == 1:
-            parts.append(f"{title}, uk. {pages[0]}")
+            out.append((f"{title}, {page} {pages[0]}", url))
         else:
-            parts.append(f"{title}, uk. {', '.join(pages[:-1])} na {pages[-1]}")
-    return "; ".join(parts)
+            out.append((f"{title}, {page} {', '.join(pages[:-1])} {joiner} {pages[-1]}", url))
+    return out
+
+
+def format_citation(passages: list[SourcePassage], lang: str = "sw") -> str:
+    """"Dira 2050, uk. 9 na 52" / "Dira 2050, uk. 9; Vision 2050, uk. viii"."""
+    return "; ".join(label for label, _ in citation_groups(passages, lang))
+
+
+def search_language(ai, lang: str) -> str | None:  # noqa: ANN001
+    """Which passages to search. The local provider copies sentences, so it may only use passages written in the
+    answer language; AI models read any language and translate."""
+    return lang if getattr(ai, "name", "") == "local" else None
+
+
+def to_source_passages(hits: list[Hit]) -> list[SourcePassage]:
+    return [
+        SourcePassage(number=i + 1, chunk_id=h.passage.chunk_id, short_title=h.passage.short_title,
+                      page_label=h.passage.page_label, text=h.passage.text, keyword=h.keyword, vector=h.vector,
+                      language=h.passage.language, source_url=h.passage.source_url)
+        for i, h in enumerate(hits)
+    ]
 
 
 async def _history(ctx: Ctx) -> list[Turn]:
@@ -143,14 +166,12 @@ async def answer(ctx: Ctx, question: str, *, prefix: str | None = None, quote: b
         ctx.set_state("ai")
         return
 
-    hits = ctx.knowledge.search(question, vector, k=s.retrieval_top_k)
-    passages = [
-        SourcePassage(number=i + 1, chunk_id=h.passage.chunk_id, short_title=h.passage.short_title,
-                      page_label=h.passage.page_label, text=h.passage.text, keyword=h.keyword, vector=h.vector)
-        for i, h in enumerate(hits)
-    ]
+    lang = detect_language(question)
+    hits = ctx.knowledge.search(question, vector, k=s.retrieval_top_k, lang=search_language(ctx.ai, lang))
+    passages = to_source_passages(hits)
     request = AnswerRequest(question=question, passages=passages, history=history, user_name=ctx.name,
-                            region=region_name(user.region_code), age_group=AGE_GROUPS.get(user.age_group or ""))
+                            region=region_name(user.region_code), age_group=AGE_GROUPS.get(user.age_group or ""),
+                            language=lang)
 
     await ctx.session.commit()  # never hold database locks while the AI module is thinking
     try:
@@ -171,7 +192,7 @@ async def answer(ctx: Ctx, question: str, *, prefix: str | None = None, quote: b
     used = [p for p in passages if p.number in set(draft.used_passages)]
     tail_lines = []
     if used:
-        tail_lines.append(f"📄 _Chanzo: {format_citation(used)}_")
+        tail_lines.append(f"📄 _Chanzo: {format_citation(used, lang)}_")
     if draft.follow_up:
         tail_lines.append(ctx.pick("follow_up", q=draft.follow_up.rstrip("?") + "?"))
     body = draft.answer.strip()

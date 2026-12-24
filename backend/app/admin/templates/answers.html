@@ -25,7 +25,7 @@
       <div class="lbl">{{ icon('question') }}SWALI</div>
       <div class="q">{{ r.question }}</div>
       <div class="meta">
-        <span class="badge b-{{ r.outcome }}">{{ r.outcome|label }}</span><span class="badge b-{{ r.review_status }}">{{ r.review_status|label }}</span>
+        <span class="badge b-{{ r.outcome }}">{{ r.outcome|label }}</span><span class="badge b-{{ r.review_status }}">{{ r.review_status|label }}</span>{% if r.channel == 'web' %}<span class="badge plain b-web" title="Swali kutoka chatbot ya tovuti">{{ icon('globe') }}Tovuti</span>{% endif %}
         <span>{{ icon('clock') }}{{ r.created_at|local }}</span>
         <span>{{ icon('ai') }}{{ r.provider }}{% if r.model %} · {{ r.model }}{% endif %}</span>
         <span>{{ icon('speed') }}{{ (r.latency_ms / 1000)|round(1) }}s</span>

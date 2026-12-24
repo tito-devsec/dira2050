@@ -23,6 +23,15 @@ DOMAIN_WORDS = {
     "wanawake", "ulemavu", "idadi", "sensa", "watu", "vision", "development", "youth", "jobs", "economy", "goal",
     "goals", "pillars", "sector", "sectors", "fydp", "vichocheo", "usafirishaji", "reli", "bandari", "utafiti",
     "ukuaji", "dola", "trilioni", "viwango", "halmashauri", "ajira portal", "costech", "neec", "uwezeshaji",
+    # English
+    "targets", "target", "pillar", "income", "poverty", "agriculture", "farming", "tourism", "industry", "industries",
+    "manufacturing", "mining", "minerals", "energy", "electricity", "ict", "digital", "technology", "education",
+    "health", "water", "environment", "climate", "plan", "plans", "government", "opportunities", "opportunity",
+    "loans", "loan", "training", "skills", "business", "entrepreneurs", "sports", "arts", "creative", "governance",
+    "corruption", "peace", "women", "disabilities", "population", "census", "transport", "railways", "ports",
+    "research", "growth", "dollars", "trillion", "councils", "council", "fishing", "blue", "launched", "launch",
+    "president", "parliament", "cabinet", "principles", "drivers", "motto", "implementation", "monitoring", "employment",
+    "young", "gdp", "exports", "foundations", "priorities", "priority", "vocational", "agribusiness",
 }
 
 SELF_HARM = re.compile(r"\b(kujiua|nataka kufa|nijiue|nitajiua|kujidhuru|kujinyonga|sitaki kuishi|kill myself|suicide|end my life|self harm)\b")
@@ -30,14 +39,35 @@ ABUSE = re.compile(r"\b(mjinga|mpumbavu|malaya|fala|kuma|msenge|shenzi|idiot|stu
 SEXUAL = re.compile(r"\b(ngono|porn|sex chat|uchi)\b")
 VIOLENCE = re.compile(r"\b(nitakuua|kuua mtu|bomu|kill you|shoot)\b")
 
-ANAPHORA = re.compile(r"^(baadhi yake|baadhi ya hizo|hizi|hii|hivyo|hayo|hiyo|kwa hiyo|hata hivyo|pia|aidha|vilevile|zaidi ya hayo|ili kufika huko|kwa sababu hiyo|kwa njia hii)\b", re.IGNORECASE)
+ANAPHORA = re.compile(
+    r"^(baadhi yake|baadhi ya hizo|hizi|hii|hivyo|hayo|hiyo|kwa hiyo|hata hivyo|pia|aidha|vilevile|zaidi ya hayo|"
+    r"ili kufika huko|kwa sababu hiyo|kwa njia hii|"
+    r"some of them|these|this|those|so|also|however|even so|in addition|to get there|because of this|its targets|"
+    r"other targets|it needs)\b",
+    re.IGNORECASE,
+)
 # Words that frame a question ("…wanaweza kunufaika vipi na X", "…ina nafasi gani") rather than name its topic.
-FRAME = {"weza", "nufaika", "saidia", "fanya", "pata", "nafasi", "mchango", "umuhimu", "faida", "jukumu", "fikia", "husika"}
-CONTEXT = {"vijana", "kijana", "dira", "2050", "tanzania", "watanzania", "taifa"}
+FRAME = {"weza", "nufaika", "saidia", "fanya", "pata", "nafasi", "mchango", "umuhimu", "faida", "jukumu", "fikia", "husika",
+         "benefit", "help", "role", "importance", "matter", "mean", "chance", "many", "much"}
+CONTEXT = {"vijana", "kijana", "dira", "2050", "tanzania", "watanzania", "taifa",
+           "youth", "young", "vision", "tanzanian", "country", "nation", "people", "person"}
+# A list right after the sentence that introduces it ("…sekta zenye uwezo mkubwa… Baadhi yake ni kilimo, utalii…").
+LIST_AFTER = re.compile(r"^(baadhi yake|baadhi ya hizo|hizi ni|hayo ni|some of them|these are|these include|they are|they include)\b",
+                        re.IGNORECASE)
 FRAME_KEYS = FRAME | {stem(w) for w in FRAME}
 CONTEXT_KEYS = CONTEXT | {stem(w) for w in CONTEXT}
-PERSON = re.compile(r"\b(Rais|Dkt\.?|Mhe\.?|Waziri|Makamu|Spika|Katibu)\b")
-OPENERS = ["", "Kwa ufupi: ", "Hili ndilo jibu: "]
+PERSON = re.compile(r"\b(Rais|Dkt\.?|Mhe\.?|Waziri|Makamu|Spika|Katibu|President|Dr\.?|Minister|Speaker)\b")
+OPENERS = {"sw": ["", "Kwa ufupi: ", "Hili ndilo jibu: "], "en": ["", "In short: ", "Here is what the Vision says: "]}
+NO_INFO = {
+    "sw": ("Hilo sijalipata kwenye nyaraka rasmi za Dira 2050 nilizonazo 🤔 Jaribu kuuliza kwa namna nyingine, au uliza "
+           "kuhusu malengo, nguzo au sekta za kipaumbele."),
+    "en": ("I couldn't find that in the official Dira 2050 documents I have. Try asking another way, or ask about the "
+           "goals, pillars or priority sectors."),
+}
+OFF_TOPIC = {
+    "sw": "Samahani, hilo liko nje ya ninachoweza kusaidia — mimi ninajibu kuhusu Dira 2050 na fursa za vijana tu.",
+    "en": "Sorry, that's outside what I can help with. I only answer questions about Dira 2050 and opportunities for young people.",
+}
 
 
 def is_domain(text: str) -> bool:
@@ -87,16 +117,12 @@ class LocalProvider:
         return Moderation(flagged=bool(cats), categories=cats)
 
     async def answer(self, request: AnswerRequest) -> AnswerDraft:
+        lang = "en" if request.language == "en" else "sw"
         relevant = [p for p in request.passages if p.keyword >= 0.12 or p.vector >= 0.35]
         if not relevant:
             if is_domain(request.question):
-                return AnswerDraft(
-                    on_topic=True, model="local",
-                    answer=("Hilo sijalipata kwenye nyaraka rasmi za Dira 2050 nilizonazo 🤔 Jaribu kuuliza kwa namna "
-                            "nyingine, au uliza kuhusu malengo, nguzo au sekta za kipaumbele."),
-                )
-            return AnswerDraft(on_topic=False, model="local",
-                               answer="Samahani, hilo liko nje ya ninachoweza kusaidia — mimi ninajibu kuhusu Dira 2050 na fursa za vijana tu.")
+                return AnswerDraft(on_topic=True, model="local", answer=NO_INFO[lang])
+            return AnswerDraft(on_topic=False, model="local", answer=OFF_TOPIC[lang])
 
         # One "concept" per question word: the word, its stem and its synonyms ("vijana", "~jana"; "ajira", "kazi")
         # count once; the exact form counts a little more.
@@ -112,6 +138,16 @@ class LocalProvider:
                 if stem(syn) != syn:
                     members[key].add("~" + stem(syn))
         q = set().union(*members.values()) if members else set()
+
+        # English shares everyday words with the documents ("good" in "goods", "many people"), so most of what an
+        # English question is about must appear in the passages before they are used to answer it.
+        if lang == "en":
+            topic = [k for k in members if k.lstrip("~") not in FRAME_KEYS | CONTEXT_KEYS]
+            seen = set().union(*(set(tokens(p.text)) for p in relevant))
+            if topic and sum(1 for k in topic if members[k] & seen) < 0.6 * len(topic):
+                if is_domain(request.question):
+                    return AnswerDraft(on_topic=True, model="local", answer=NO_INFO[lang])
+                return AnswerDraft(on_topic=False, model="local", answer=OFF_TOPIC[lang])
 
         # A question that names its source ("Dira 2050 inasema nini…", "Rais alisema…") prefers that source.
         named = {p.number for p in relevant if {w for w in tokens(p.short_title) if not w.isdigit()} & q}
@@ -136,7 +172,8 @@ class LocalProvider:
                 factor = 0.15 if base in FRAME_KEYS else 0.4 if base in CONTEXT_KEYS else 1.0
                 weight[k] = math.log(1 + len(candidates) / df[k]) * factor
         rare = {k for k, w in weight.items() if w >= 0.5 * max(weight.values(), default=0.0)}
-        wants_number = re.search(r"\b(ngapi|kiasi|asilimia|lini|mwaka|how many|how much|percent)\b", request.question.lower())
+        wants_number = re.search(r"\b(ngapi|kiasi|asilimia|lini|mwaka|how many|how much|percent|when|what year)\b",
+                                 request.question.lower())
         wants_person = re.search(r"\b(nani|who)\b", request.question.lower())
 
         def concepts_in(toks: set[str]) -> dict[str, float]:
@@ -183,6 +220,10 @@ class LocalProvider:
             prev = by_key.get((c[0], c[1] - 1))
             if prev and prev not in chosen and ANAPHORA.match(c[2]) and sum(len(x[2]) for x in chosen) + len(prev[2]) <= 820:
                 chosen.append(prev)
+        for c in list(chosen):
+            nxt = by_key.get((c[0], c[1] + 1))
+            if nxt and nxt not in chosen and LIST_AFTER.match(nxt[2]) and sum(len(x[2]) for x in chosen) + len(nxt[2]) <= 820:
+                chosen.append(nxt)
         # A short lead-in ("Dira ina nguzo kuu tatu.") reads better with the sentences that follow it.
         if sum(len(c[2]) for c in chosen) < 70:
             lead = max(chosen, key=lambda c: score(c, set()))
@@ -190,6 +231,8 @@ class LocalProvider:
                 if c[0] == lead[0] and c[1] > lead[1] and c not in chosen:
                     if sum(len(x[2]) for x in chosen) + len(c[2]) > 520:
                         break
+                    if not (concepts_in(c[3]) or ANAPHORA.match(c[2]) or LIST_AFTER.match(c[2])):
+                        break  # the passage moved on to another topic
                     chosen.append(c)
         # Lead with the passage of the best sentence, keep each passage's own sentence order.
         first_pick: dict[int, int] = {}
@@ -198,4 +241,4 @@ class LocalProvider:
         chosen.sort(key=lambda c: (first_pick[c[0]], c[1]))
         body = " ".join(c[2] for c in chosen)
         used = sorted({c[0] for c in chosen})
-        return AnswerDraft(on_topic=True, answer=self.rng.choice(OPENERS) + body, used_passages=used, model="local")
+        return AnswerDraft(on_topic=True, answer=self.rng.choice(OPENERS[lang]) + body, used_passages=used, model="local")

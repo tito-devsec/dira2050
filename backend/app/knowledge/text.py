@@ -20,6 +20,10 @@ STOPWORDS = {
     # English
     "the", "a", "an", "of", "to", "in", "on", "for", "and", "or", "is", "are", "was", "be", "what", "which", "how",
     "does", "do", "about", "me", "my", "i", "you", "it", "this", "that", "with", "by", "as", "at", "from", "tell",
+    "will", "can", "could", "would", "should", "there", "their", "they", "them", "we", "our", "us", "your", "its",
+    "has", "have", "had", "been", "being", "were", "who", "whom", "why", "when", "where", "some", "any", "into",
+    "than", "then", "so", "such", "also", "not", "please", "explain", "say", "says", "said", "know", "want", "give",
+    "get", "am", "he", "she", "his", "her", "if", "but", "these", "those", "here", "very", "just", "did", "let",
 }
 
 # Common noun-class / verb prefixes; stripping them lets "vijana" meet "kijana",
@@ -76,17 +80,84 @@ def stem(token: str) -> str:
     return token
 
 
+def singular(token: str) -> str:
+    """English plural -> singular ("goals" -> "goal", "industries" -> "industry"). Kiswahili words end in a
+    vowel, so they are never touched."""
+    if len(token) < 4 or not token.endswith("s") or token.endswith(("ss", "us", "is")) or not token.isalpha():
+        return token
+    if token.endswith("ies") and len(token) > 4:
+        return token[:-3] + "y"
+    if token.endswith(("sses", "shes", "ches", "xes", "zes")):
+        return token[:-2]
+    return token[:-1]
+
+
 def tokens(text: str, *, expand: bool = False) -> list[str]:
     out: list[str] = []
-    for tok in normalize(text).split():
-        if len(tok) < 2 and not tok.isdigit():
+    for raw in normalize(text).split():
+        if len(raw) < 2 and not raw.isdigit():
             continue
-        if tok in STOPWORDS:
+        if raw in STOPWORDS:
             continue
+        tok = singular(raw)
         out.append(tok)
         s = stem(tok)
         if s != tok:
             out.append("~" + s)
         if expand:
-            out.extend(SYNONYMS.get(tok, []))
+            out.extend(SYNONYMS.get(raw) or SYNONYMS.get(tok, []))
     return out
+
+
+# ------------------------------------------------------------------ language
+
+# Words that only one of the two languages uses (names such as "Dira", "Tanzania" or "VETA" count for neither).
+SW_WORDS = {
+    "ni", "na", "ya", "wa", "za", "la", "kwa", "katika", "kwenye", "je", "nini", "gani", "vipi", "kuhusu", "nataka",
+    "naomba", "tafadhali", "habari", "mambo", "asante", "ahsante", "sana", "hii", "hiyo", "hizi", "kama", "lakini",
+    "pia", "ili", "nchi", "watu", "vijana", "kijana", "elimu", "ajira", "kazi", "kilimo", "maendeleo", "taifa",
+    "uchumi", "serikali", "lini", "wapi", "nani", "kwanini", "ngapi", "kiasi", "inasema", "nieleze", "niambie",
+    "eleza", "ina", "una", "kuna", "ndio", "ndiyo", "hapana", "sawa", "mimi", "wewe", "sisi", "hapa", "sasa", "sekta",
+    "malengo", "lengo", "nguzo", "fursa", "mikopo", "mkopo", "afya", "maji", "mazingira", "utalii", "viwanda",
+    "madini", "buluu", "uvuvi", "nishati", "umeme", "tehama", "kidijitali", "mafunzo", "biashara", "michezo",
+    "sanaa", "wanawake", "mpango", "ilizinduliwa", "itatekelezwa", "inalenga", "kujua", "kufanya", "kupata",
+    "ningependa", "naweza", "nawezaje", "wangu", "yangu", "yetu", "zetu", "hujambo", "shikamoo", "niaje",
+    "poa", "safi", "karibu", "kwaheri", "vizuri", "nzuri", "mzuri", "ukweli", "kweli", "kwamba", "hadi",
+}
+EN_WORDS = {
+    "the", "is", "are", "was", "were", "what", "how", "why", "when", "where", "who", "which", "does", "do", "about",
+    "tell", "me", "my", "you", "your", "please", "thanks", "thank", "hello", "hi", "hey", "can", "could", "would",
+    "will", "should", "of", "to", "in", "for", "and", "or", "with", "this", "that", "there", "their", "they", "we",
+    "our", "jobs", "job", "youth", "young", "people", "vision", "development", "goals", "goal", "pillars", "pillar",
+    "plan", "economy", "education", "health", "agriculture", "tourism", "income", "opportunities", "explain", "much",
+    "many", "want", "know", "it", "a", "an", "be", "has", "have", "get", "say", "says", "main", "country", "sectors",
+    "sector", "targets", "target", "launched", "good", "morning", "afternoon", "evening", "bye", "goodbye", "help",
+    "whats", "i", "am", "im", "need", "looking", "find", "show",
+}  # "ok", "yes", "no", "nice"… are everyday words in Kiswahili chats too, so they count for neither.
+# Kiswahili verbs: subject + tense marker + root ending in a vowel ("inalenga", "ilizinduliwa", "nitapata").
+SW_VERB = re.compile(r"^(?:ni|u|a|tu|m|wa|i|li|ki|vi|zi|ya|ku)(?:na|li|ta|me|nge|ka|sha)[a-z]{2,}[aeiou]$")
+EN_SUFFIX = re.compile(r"[a-z]{3,}(?:ing|tion|sion|ment|ness|ed|ly)$")
+
+
+def detect_language(text: str, default: str = "sw") -> str:
+    """"sw" or "en" for a message. Short or mixed messages fall back to `default` (the conversation so far)."""
+    words = [w for w in normalize(text).split() if w.isalpha()]
+    if not words:
+        return default
+    sw = en = 0.0
+    for w in words:
+        if w in SW_WORDS or (len(w) >= 6 and SW_VERB.match(w)):
+            sw += 2
+        if w in EN_WORDS:
+            en += 2
+        elif EN_SUFFIX.match(w):
+            en += 1
+    # Kiswahili words almost always end in a vowel; English words often do not.
+    longer = [w for w in words if len(w) >= 3]
+    if len(longer) >= 2:
+        vowel = sum(1 for w in longer if w[-1] in "aeiou") / len(longer)
+        sw += 1.5 * vowel
+        en += 1.5 * (1 - vowel)
+    if abs(sw - en) < 0.5:
+        return default
+    return "sw" if sw > en else "en"

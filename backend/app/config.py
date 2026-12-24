@@ -93,6 +93,13 @@ class Settings(BaseSettings):
     session_idle_minutes: int = 45
     rate_limit_per_minute: int = 18
 
+    # ------------------------------------------------- web chat (landing page)
+    web_chat_enabled: bool = True
+    # Sites allowed to call POST /api/chat from the browser, comma-separated ("*" = any site).
+    web_chat_origins: str = "http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173"
+    web_chat_per_minute: int = 12  # messages per visitor (IP address)
+    web_chat_per_day: int = 200
+
     # ------------------------------------------------------------ reminders
     reminders_enabled: bool = False
     reminder_template_name: str = "sauti_kura_ya_wiki"
@@ -127,6 +134,10 @@ class Settings(BaseSettings):
     @property
     def privacy_link(self) -> str:
         return self.privacy_url or f"{self.public_base_url}/faragha"
+
+    @property
+    def web_chat_origin_list(self) -> list[str]:
+        return [o.strip().rstrip("/") for o in self.web_chat_origins.split(",") if o.strip()]
 
     def secret(self, name: str) -> str | None:
         value = getattr(self, name)

@@ -33,10 +33,13 @@ class Passage:
     heading: str | None
     text: str
     embedding: np.ndarray | None = None
+    language: str = "sw"
+    source_url: str | None = None
 
     @property
     def citation(self) -> str:
-        return f"{self.short_title}, uk. {self.page_label}" if self.page_label else self.short_title
+        page = "p." if self.language == "en" else "uk."
+        return f"{self.short_title}, {page} {self.page_label}" if self.page_label else self.short_title
 
 
 @dataclass(slots=True)
@@ -105,6 +108,9 @@ class KnowledgeIndex:
     curated: list[CuratedEntry] = field(default_factory=list)
     signature: tuple = ()
     _bm25: BM25 | None = None
+    # Per language: the passage rows and a BM25 over just those, so adding documents in one language never
+    # changes the scores (or the answers) in the other.
+    _by_lang: dict[str, tuple[list[int], BM25]] = field(default_factory=dict)
     _matrix: np.ndarray | None = None
     _matrix_rows: list[int] = field(default_factory=list)
     _checked_at: float = 0.0
@@ -144,7 +150,7 @@ class KnowledgeIndex:
     async def _load(self, session: AsyncSession) -> None:
         rows = (
             await session.execute(
-                select(Chunk, Document.short_title)
+                select(Chunk, Document.short_title, Document.language, Document.source_url)
                 .join(Document)
                 .where(Document.status == "approved")
                 .order_by(Document.id, Chunk.ordinal)
@@ -153,12 +159,17 @@ class KnowledgeIndex:
         passages = [
             Passage(
                 chunk_id=c.id, document_id=c.document_id, short_title=short, page_label=c.page_label,
-                heading=c.heading, text=c.text, embedding=to_vector(c.embedding),
+                heading=c.heading, text=c.text, embedding=to_vector(c.embedding), language=lang or "sw", source_url=url,
             )
-            for c, short in rows
+            for c, short, lang, url in rows
         ]
         self.passages = passages
-        self._bm25 = BM25([tokens(f"{p.heading or ''} {p.text}", expand=False) for p in passages])
+        docs = [tokens(f"{p.heading or ''} {p.text}", expand=False) for p in passages]
+        self._bm25 = BM25(docs)
+        self._by_lang = {}
+        for lang in sorted({p.language for p in passages}):
+            members = [i for i, p in enumerate(passages) if p.language == lang]
+            self._by_lang[lang] = (members, BM25([docs[i] for i in members]))
         with_vec = [(i, p.embedding) for i, p in enumerate(passages) if p.embedding is not None]
         dims = {v.shape[0] for _, v in with_vec}
         if with_vec and len(dims) == 1:
@@ -182,35 +193,42 @@ class KnowledgeIndex:
     def has_vectors(self) -> bool:
         return self._matrix is not None
 
-    def search(self, query: str, query_vector: list[float] | None = None, *, k: int = 6) -> list[Hit]:
+    @property
+    def languages(self) -> set[str]:
+        return set(self._by_lang)
+
+    def search(self, query: str, query_vector: list[float] | None = None, *, k: int = 6, lang: str | None = None) -> list[Hit]:
+        """Best passages for `query`. With `lang`, only passages in that language (when there are any)."""
         if not self.passages or self._bm25 is None:
             return []
+        rows, bm25 = self._by_lang.get(lang, (None, None)) if lang else (None, None)
+        if rows is None or bm25 is None:
+            rows, bm25 = list(range(len(self.passages))), self._bm25
         q_tokens = tokens(query, expand=True)
-        kw_raw = self._bm25.scores(q_tokens) if q_tokens else [0.0] * len(self.passages)
-        ceiling = self._bm25.max_possible(q_tokens) if q_tokens else 1.0
+        kw_raw = bm25.scores(q_tokens) if q_tokens else [0.0] * len(rows)
+        ceiling = bm25.max_possible(q_tokens) if q_tokens else 1.0
         kw = [min(s / ceiling, 1.0) for s in kw_raw]
 
-        vec = [0.0] * len(self.passages)
+        vec = [0.0] * len(rows)
         if query_vector is not None and self._matrix is not None:
             q = np.asarray(query_vector, dtype=np.float32)
             n = float(np.linalg.norm(q))
             if n and q.shape[0] == self._matrix.shape[1]:
                 sims = self._matrix @ (q / n)
-                for row, sim in zip(self._matrix_rows, sims.tolist(), strict=True):
-                    vec[row] = sim
+                by_passage = dict(zip(self._matrix_rows, sims.tolist(), strict=True))
+                vec = [by_passage.get(i, 0.0) for i in rows]
 
         # Reciprocal-rank fusion of the two rankings.
-        fused = [0.0] * len(self.passages)
+        fused = [0.0] * len(rows)
         for ranking in (kw, vec):
             if not any(ranking):
                 continue
-            order = sorted(range(len(ranking)), key=lambda i: ranking[i], reverse=True)
-            for rank, i in enumerate(order[:50]):
-                if ranking[i] > 0:
-                    fused[i] += 1.0 / (60 + rank)
-        order = sorted(range(len(fused)), key=lambda i: fused[i], reverse=True)
-        hits = [Hit(self.passages[i], fused[i], kw[i], vec[i]) for i in order[:k] if fused[i] > 0]
-        return hits
+            order = sorted(range(len(ranking)), key=lambda j: ranking[j], reverse=True)
+            for rank, j in enumerate(order[:50]):
+                if ranking[j] > 0:
+                    fused[j] += 1.0 / (60 + rank)
+        order = sorted(range(len(fused)), key=lambda j: fused[j], reverse=True)
+        return [Hit(self.passages[rows[j]], fused[j], kw[j], vec[j]) for j in order[:k] if fused[j] > 0]
 
     def match_curated(self, query: str, query_vector: list[float] | None = None) -> CuratedEntry | None:
         """A staff-approved answer when the question is a near match."""

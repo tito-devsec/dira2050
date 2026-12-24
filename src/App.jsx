@@ -14,6 +14,7 @@ import DiraAI from './components/DiraAI'
 import Faq from './components/Faq'
 import Contact from './components/Contact'
 import Footer from './components/Footer'
+import ChatWidget from './components/chat/ChatWidget'
 
 export default function App() {
   useEffect(() => startSmoothScroll(), [])
@@ -83,6 +84,7 @@ export default function App() {
         </div>
       </main>
       <Footer />
+      <ChatWidget />
     </>
   )
 }

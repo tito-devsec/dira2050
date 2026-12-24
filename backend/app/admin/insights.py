@@ -305,12 +305,12 @@ async def build_dashboard(rt, *, days: int = 7, include_test: bool | None = None
 
         # --- activity feed
         feed: list[dict] = []
-        qa_stmt = (select(QALog.id, QALog.question, QALog.created_at, User.display_name, User.region_code)
+        qa_stmt = (select(QALog.id, QALog.question, QALog.created_at, QALog.channel, User.display_name, User.region_code)
                    .outerjoin(User, User.id == QALog.user_id).order_by(QALog.created_at.desc()).limit(6))
         if not include:
             qa_stmt = qa_stmt.where(or_(User.id.is_(None), User.is_test.is_(False)))
-        for qa_id, question, when, name, region in (await s.execute(qa_stmt)).all():
-            first = (name or "Mgeni").split()[0]
+        for qa_id, question, when, channel, name, region in (await s.execute(qa_stmt)).all():
+            first = "Mgeni wa tovuti" if channel == "web" else (name or "Mgeni").split()[0]
             place = region_name(region)
             feed.append({"kind": "user", "initials": initials(name), "who": first + (f" ({place})" if place else ""),
                          "what": "aliuliza Dira AI:", "detail": f"“{question[:110]}”", "when": when,

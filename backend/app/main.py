@@ -16,7 +16,7 @@ from . import __version__
 from .admin import routes as admin_routes
 from .admin import simulator as admin_simulator
 from .admin.auth import LoginRequired
-from .api import public, webhook
+from .api import chat, public, webhook
 from .config import Settings, get_settings
 from .db import dispose_engine, get_engine, init_engine, session_factory
 from .logging_setup import setup_logging
@@ -94,6 +94,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(webhook.router)
     app.include_router(public.router)
+    app.include_router(chat.router)
     app.include_router(admin_simulator.router)
     app.include_router(admin_routes.router)
     app.mount("/admin/static", StaticFiles(directory=str(Path(__file__).parent / "admin" / "static")), name="admin-static")

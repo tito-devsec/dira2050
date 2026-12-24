@@ -1,7 +1,7 @@
 """Generic HTTP provider: plug in your own AI module behind a simple JSON contract.
 
 POST {AI_MODULE_URL}
-  {"question": "...", "user": {"name": "...", "region": "...", "age_group": "..."},
+  {"question": "...", "language": "sw" | "en", "user": {"name": "...", "region": "...", "age_group": "..."},
    "history": [{"question": "...", "answer": "..."}],
    "passages": [{"number": 1, "citation": "Dira 2050, uk. 9", "text": "..."}]}
 -> {"on_topic": true, "answer": "...", "used_passages": [1], "follow_up": ""}
@@ -62,6 +62,7 @@ class HTTPProvider:
     async def answer(self, request: AnswerRequest) -> AnswerDraft:
         body = {
             "question": request.question,
+            "language": request.language,
             "user": {"name": request.user_name, "region": request.region, "age_group": request.age_group},
             "history": [{"question": t.question, "answer": t.answer} for t in request.history],
             "passages": [{"number": p.number, "citation": p.citation, "text": p.text} for p in request.passages],

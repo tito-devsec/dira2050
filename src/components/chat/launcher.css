@@ -1,0 +1,145 @@
+/* ---------- Dira2050 chatbot: floating launcher + avatar ---------- */
+
+.dchat-ava {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: var(--blue);
+}
+.dchat-ava svg {
+  width: 56%;
+  height: 56%;
+  overflow: visible;
+}
+.dchat-ava__bubble {
+  fill: #000;
+}
+.dchat-ava__bar {
+  fill: var(--yellow);
+}
+.dchat-ava__dot {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 27%;
+  height: 27%;
+  min-width: 9px;
+  min-height: 9px;
+  border-radius: 50%;
+  background: var(--green);
+  box-shadow: 0 0 0 2.5px #fff;
+}
+.dchat-ava--launcher {
+  width: 3rem;
+  height: 3rem;
+}
+.dchat-ava--xs {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+.dchat-ava--sm {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+.dchat-ava--xl {
+  width: 4rem;
+  height: 4rem;
+}
+
+.dchat-launcher {
+  position: fixed;
+  right: clamp(0.9rem, 2.4vw, 1.75rem);
+  bottom: calc(clamp(0.9rem, 2.4vw, 1.75rem) + env(safe-area-inset-bottom, 0px));
+  z-index: 90; /* under the nav (100), so the mobile menu covers it */
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1.35rem 0.5rem 0.5rem;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+  box-shadow:
+    0 0 0 1px rgba(11, 11, 11, 0.06),
+    0 2px 4px rgba(11, 11, 11, 0.06),
+    0 14px 34px -10px rgba(11, 11, 11, 0.3);
+  transition:
+    transform 0.4s var(--ease-out),
+    box-shadow 0.4s var(--ease-out),
+    opacity 0.25s ease,
+    visibility 0s;
+  animation: dchat-launcher-in 0.8s var(--ease-out) 0.8s both;
+}
+.dchat-launcher:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 0 0 1px rgba(11, 11, 11, 0.08),
+    0 3px 6px rgba(11, 11, 11, 0.07),
+    0 20px 40px -12px rgba(11, 11, 11, 0.35);
+}
+.dchat-launcher:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+.dchat-launcher.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.92);
+  pointer-events: none;
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    visibility 0s 0.2s;
+}
+.dchat-launcher__text strong {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+.dchat-launcher__text span {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.8rem;
+  line-height: 1.2;
+  color: #7b8088;
+}
+
+@keyframes dchat-launcher-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+}
+
+@media (max-width: 639.98px) {
+  .dchat-launcher {
+    gap: 0.55rem;
+    padding: 0.35rem 0.95rem 0.35rem 0.35rem;
+  }
+  .dchat-ava--launcher {
+    width: 2.35rem;
+    height: 2.35rem;
+  }
+  .dchat-launcher__text strong {
+    font-size: 0.84rem;
+  }
+  .dchat-launcher__text span {
+    font-size: 0.72rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dchat-launcher {
+    animation: none;
+    transition: none;
+  }
+}
