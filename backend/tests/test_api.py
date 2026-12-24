@@ -33,6 +33,9 @@ def test_health_and_ready(client):
     assert client.get("/health").json() == {"status": "ok"}
     ready = client.get("/ready").json()
     assert ready["database"] == "ok" and ready["whatsapp"] == "simulator"
+    assert client.head("/").status_code == 200 and client.head("/health").status_code == 200  # uptime monitors
+    icon = client.get("/favicon.ico")
+    assert icon.status_code == 200 and icon.headers["content-type"].startswith("image/svg+xml")
 
 
 def test_webhook_verification_handshake(client):

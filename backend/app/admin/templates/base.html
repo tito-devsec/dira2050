@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="csrf-token" content="{{ csrf }}">
   <title>{% block title %}Dashibodi{% endblock %} · Sauti 2050</title>
+  <link rel="icon" href="/admin/static/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/admin/static/admin.css">
   {% block head %}{% endblock %}
 </head>
@@ -25,8 +26,8 @@
       <a href="/admin/audit" class="{{ 'on' if active == 'audit' }}">🧾 Kumbukumbu</a>
     </nav>
     <div class="side-foot">
-      WhatsApp: <b>{{ settings.whatsapp_mode }}</b> · AI: <b>{{ ai_name }}</b><br>
-      {{ admin.username }}
+      <span class="side-info">WhatsApp: <b>{{ settings.whatsapp_mode }}</b> · AI: <b>{{ ai_name }}</b></span><br>
+      <span class="side-user">{{ admin.username }}</span>
       <form method="post" action="/admin/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn btn-sm btn-ghost">Toka</button></form>
     </div>
   </aside>

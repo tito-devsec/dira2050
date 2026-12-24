@@ -11,15 +11,17 @@ from sqlalchemy import text
 from .. import __version__
 from ..admin.templating import templates
 
+FAVICON = Path(__file__).resolve().parent.parent / "admin" / "static" / "favicon.svg"
+
 router = APIRouter()
 
 
-@router.get("/", include_in_schema=False)
+@router.api_route("/", methods=["GET", "HEAD"], include_in_schema=False)
 async def root() -> dict:
     return {"service": "Sauti 2050 backend", "version": __version__, "admin": "/admin", "health": "/health"}
 
 
-@router.get("/health", tags=["ops"])
+@router.api_route("/health", methods=["GET", "HEAD"], tags=["ops"])  # uptime monitors often send HEAD
 async def health() -> dict:
     return {"status": "ok"}
 
@@ -44,6 +46,11 @@ async def ready(request: Request) -> dict:
     if not ok:
         raise HTTPException(status_code=503, detail=checks)
     return {"status": "ready", **checks, "whatsapp": rt.settings.whatsapp_mode, "ai": rt.ai.name}
+
+
+@router.get("/favicon.ico", include_in_schema=False)
+async def favicon() -> FileResponse:
+    return FileResponse(FAVICON, media_type="image/svg+xml", headers={"Cache-Control": "public, max-age=604800"})
 
 
 @router.get("/media/{path:path}", include_in_schema=False)
