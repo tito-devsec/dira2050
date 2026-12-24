@@ -212,6 +212,8 @@ a:hover > .circle-btn, .circle-btn:hover { background: var(--green); color: #000
 .b-pending, .b-draft, .b-unreviewed, .b-no_info, .b-running { background: var(--yellow-50); color: var(--yellow-ink); }
 .b-rejected, .b-flagged, .b-refused, .b-error, .b-failed { background: var(--danger-50); color: var(--danger); }
 .b-archived, .b-closed, .b-off_topic, .b-corrected { background: var(--blue-50); color: var(--blue-ink); }
+.b-web { background: var(--blue-100); color: #00415a; }
+.b-web .i { width: 13px; height: 13px; }
 .b-yellow { background: var(--yellow); color: #000; }
 .b-yellow::before { display: none; }
 

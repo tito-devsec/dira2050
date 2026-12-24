@@ -171,7 +171,8 @@ class QALog(Base):
     __table_args__ = (Index("ix_qa_review_created", "review_status", "created_at"), AUTOINC)
 
     id: Mapped[int] = mapped_column(primary_key=True)
-    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))  # None for web visitors
+    channel: Mapped[str] = mapped_column(String(12), default="whatsapp", server_default="whatsapp", nullable=False)  # whatsapp|web
     question: Mapped[str] = mapped_column(Text, nullable=False)
     answer: Mapped[str] = mapped_column(Text, nullable=False)
     parts: Mapped[int] = mapped_column(Integer, default=1, nullable=False)

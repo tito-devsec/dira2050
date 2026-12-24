@@ -19,10 +19,13 @@ class SourcePassage:
     text: str
     keyword: float = 0.0  # 0..1
     vector: float = 0.0  # cosine similarity
+    language: str = "sw"  # language of the passage text
+    source_url: str | None = None
 
     @property
     def citation(self) -> str:
-        return f"{self.short_title}, uk. {self.page_label}" if self.page_label else self.short_title
+        page = "p." if self.language == "en" else "uk."
+        return f"{self.short_title}, {page} {self.page_label}" if self.page_label else self.short_title
 
 
 @dataclass(slots=True)
@@ -39,6 +42,7 @@ class AnswerRequest:
     user_name: str | None = None
     region: str | None = None
     age_group: str | None = None
+    language: str = "sw"  # the language to answer in ("sw" or "en")
 
 
 @dataclass(slots=True)

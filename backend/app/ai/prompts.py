@@ -77,5 +77,6 @@ def build_user_prompt(req: AnswerRequest) -> str:
         who.append(f"age group {req.age_group}")
     if who:
         lines.append("ABOUT THE USER: " + ", ".join(who))
+    lines.append(f"REPLY LANGUAGE: {'English' if req.language == 'en' else 'Kiswahili'}")
     lines.append(f"USER MESSAGE: {req.question}")
     return "\n".join(lines)

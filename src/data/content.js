@@ -429,6 +429,7 @@ export const footer = {
     { icon: 'shield', title: 'Faragha', text: 'Ridhaa kwanza · andika STOP kusimamisha vikumbusho' },
   ],
   legal: '© {year} Sauti 2050. Maudhui ya Dira 2050 yanatokana na nyaraka rasmi za Serikali ya Jamhuri ya Muungano wa Tanzania.',
+  credit: { label: 'Uicons by Flaticon', href: 'https://www.flaticon.com/uicons' },
   legalLinks: [
     { label: 'Sera ya faragha', href: '#' },
     { label: 'Masharti ya matumizi', href: '#' },

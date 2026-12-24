@@ -85,7 +85,15 @@ export default function Footer() {
         </div>
 
         <div className="footer__legal">
-          <p>{footer.legal.replace('{year}', String(new Date().getFullYear()))}</p>
+          <p>
+            {footer.legal.replace('{year}', String(new Date().getFullYear()))}{' '}
+            <span className="footer__credit">
+              Aikoni za chatbot:{' '}
+              <a href={footer.credit.href} target="_blank" rel="noopener noreferrer">
+                {footer.credit.label}
+              </a>
+            </span>
+          </p>
           <div className="footer__legal-right">
             <ul className="footer__legal-links">
               {footer.legalLinks.map((l) => (
