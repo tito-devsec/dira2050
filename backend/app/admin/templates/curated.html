@@ -8,7 +8,7 @@
   <input type="hidden" name="csrf" value="{{ csrf }}">
   <div class="row">
     <div><label>Swali (andika njia mbalimbali za kuuliza)</label><input type="text" name="question" required></div>
-    <div style="max-width:260px"><label>Chanzo (hiari)</label><input type="text" name="source_note" placeholder="Dira 2050, uk. 9"></div>
+    <div style="max-width:260px"><label>Chanzo (hiari)</label><input type="text" name="source_note" maxlength="200" placeholder="Dira 2050, uk. 9"></div>
   </div>
   <label>Jibu (fupi, kwa Kiswahili rahisi)</label><textarea name="answer" rows="3" required></textarea>
   <p><button class="btn btn-green">Idhinisha jibu</button></p>

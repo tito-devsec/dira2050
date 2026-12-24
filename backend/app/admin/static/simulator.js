@@ -3,7 +3,8 @@
   const csrf = document.querySelector('meta[name="csrf-token"]').content;
   const $ = (id) => document.getElementById(id);
   const chat = $('chat'), text = $('text'), sendBtn = $('send'), statusEl = $('status');
-  const S = { key: null, name: null, after: 0, timer: null, typingUntil: 0, typingEl: null, userMsgs: new Map(), lastRead: -1, order: 0 };
+  const S = { key: null, name: null, after: 0, timer: null, typingUntil: 0, typingEl: null, userMsgs: new Map(), pending: [], lastRead: -1, order: 0 };
+  const RANK = { sent: 0, delivered: 1, read: 2 };
 
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   function fmt(s) {
@@ -20,7 +21,7 @@
 
   function reset() {
     chat.innerHTML = '<div class="wa-day">Leo</div>';
-    S.after = 0; S.userMsgs.clear(); S.lastRead = -1; S.order = 0; S.typingUntil = 0; hideTyping();
+    S.after = 0; S.userMsgs.clear(); S.pending = []; S.lastRead = -1; S.order = 0; S.typingUntil = 0; hideTyping();
   }
 
   // ------------------------------------------------------------ typing
@@ -57,6 +58,7 @@
     return rec;
   }
   function setTick(rec, state) {
+    if (RANK[state] <= RANK[rec.state]) return;  // ticks only move forward: ✓ → ✓✓ → blue ✓✓
     rec.state = state;
     const t = rec.el.querySelector('.ticks');
     if (t) t.outerHTML = ticks(state);
@@ -130,9 +132,15 @@
   // ------------------------------------------------------------- events
   function handle(ev) {
     if (ev.kind === 'in') {
-      const rec = S.userMsgs.get(ev.data.wamid);
-      if (rec) { if (rec.state === 'sent') setTick(rec, 'delivered'); }
-      else userBubble(ev.data.wamid, ev.data.text || ev.data.reply_title || '', ev.at, 'delivered');
+      const label = ev.data.text || ev.data.reply_title || '';
+      let rec = S.userMsgs.get(ev.data.wamid);
+      if (!rec) {
+        // The poll can see our message before the send request returns: adopt the waiting bubble, don't draw a twin.
+        const i = S.pending.findIndex((p) => p.label === label);
+        if (i >= 0) { rec = S.pending.splice(i, 1)[0]; S.userMsgs.set(ev.data.wamid, rec); }
+      }
+      if (rec) setTick(rec, 'delivered');
+      else userBubble(ev.data.wamid, label, ev.at, 'delivered');
     } else if (ev.kind === 'read') {
       markRead(ev.data.wamid);
       if (ev.data.typing) showTyping(ev.data.typing_seconds || 25);
@@ -155,14 +163,17 @@
     if (!S.key) return;
     const label = payload.text || payload.reply_title;
     const rec = userBubble(null, label, null, 'sent');
+    S.pending.push(rec);
     const r = await fetch('/admin/simulator/api/send', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': csrf },
       body: JSON.stringify({ user_key: S.key, name: S.name, ...payload }),
     });
+    const i = S.pending.indexOf(rec);
+    if (i >= 0) S.pending.splice(i, 1);
     if (r.ok) {
       const { wamid } = await r.json();
-      S.userMsgs.set(wamid, rec);
+      if (!S.userMsgs.has(wamid)) S.userMsgs.set(wamid, rec);
       setTick(rec, 'delivered');
     } else {
       rec.el.style.opacity = .5;

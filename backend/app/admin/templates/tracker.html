@@ -12,8 +12,8 @@
   <div>
     <input type="hidden" name="csrf" value="{{ csrf }}">
     <div class="row">
-      <div style="max-width:90px"><label>Emoji</label><input type="text" name="emoji" value="{{ s.emoji }}"></div>
-      <div><label>Jina la sekta</label><input type="text" name="name" value="{{ s.name }}" required></div>
+      <div style="max-width:90px"><label>Emoji</label><input type="text" name="emoji" maxlength="8" value="{{ s.emoji }}"></div>
+      <div><label>Jina la sekta</label><input type="text" name="name" maxlength="80" value="{{ s.name }}" required></div>
       <div style="max-width:150px"><label><input type="checkbox" name="is_active" value="1" {{ 'checked' if s.is_active }}> Inaonekana</label></div>
     </div>
     <label>Muhtasari</label><textarea name="summary" rows="3" required>{{ s.summary }}</textarea>
@@ -21,7 +21,7 @@
     <textarea name="figures" rows="4">{% for f in s.figures %}{{ f.value }} | {{ f.label }} | {{ f.source }}
 {% endfor %}</textarea>
     <div class="row">
-      <div><label>Chanzo cha jumla</label><input type="text" name="source_note" value="{{ s.source_note or '' }}"></div>
+      <div><label>Chanzo cha jumla</label><input type="text" name="source_note" maxlength="200" value="{{ s.source_note or '' }}"></div>
       <div><label>Mchoro wa mbunifu (PNG/JPG)</label><input type="file" name="chart" accept=".png,.jpg,.jpeg"></div>
     </div>
     <div class="actions" style="margin-top:12px">

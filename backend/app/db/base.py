@@ -6,17 +6,19 @@ aiosqlite). All timestamps are stored and returned as timezone-aware UTC.
 
 from __future__ import annotations
 
+import logging
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime
 
-from sqlalchemy import DateTime, MetaData, event
+from sqlalchemy import DateTime, MetaData, String, event
+from sqlalchemy import inspect as sa_inspect
 from sqlalchemy.ext.asyncio import (
     AsyncEngine,
     AsyncSession,
     async_sessionmaker,
     create_async_engine,
 )
-from sqlalchemy.orm import DeclarativeBase
+from sqlalchemy.orm import DeclarativeBase, Session
 from sqlalchemy.types import TypeDecorator
 
 NAMING = {
@@ -60,6 +62,24 @@ class UTCDateTime(TypeDecorator):
         if value.tzinfo is None:
             return value.replace(tzinfo=UTC)
         return value.astimezone(UTC)
+
+
+log = logging.getLogger(__name__)
+
+
+@event.listens_for(Session, "before_flush")
+def _clip_long_strings(session: Session, flush_context, instances) -> None:  # noqa: ANN001
+    """PostgreSQL rejects text longer than VARCHAR(n) where SQLite silently stores it. A long WhatsApp profile name,
+    PDF heading or form title must never crash a reply in production, so such values are clipped with "…"."""
+    for obj in (*session.new, *session.dirty):
+        state = sa_inspect(obj)
+        for attr in state.mapper.column_attrs:
+            column = attr.columns[0]
+            length = getattr(column.type, "length", None)
+            value = state.dict.get(attr.key)  # loaded values only: never triggers a lazy load
+            if length and isinstance(column.type, String) and isinstance(value, str) and len(value) > length:
+                setattr(obj, attr.key, value[: length - 1] + "…")
+                log.warning("clipped %s.%s from %d to %d characters", state.mapper.class_.__name__, attr.key, len(value), length)
 
 
 _engine: AsyncEngine | None = None

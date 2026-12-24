@@ -9,13 +9,13 @@
     <input type="hidden" name="csrf" value="{{ csrf }}">
     <label>Faili (PDF, TXT au MD)</label><input type="file" name="file" accept=".pdf,.txt,.md" required>
     <div class="row">
-      <div><label>Kichwa kamili</label><input type="text" name="title" placeholder="Dira ya Taifa ya Maendeleo 2050" required></div>
-      <div style="max-width:220px"><label>Jina fupi (kwenye chanzo)</label><input type="text" name="short_title" placeholder="Dira 2050" required></div>
+      <div><label>Kichwa kamili</label><input type="text" name="title" maxlength="200" placeholder="Dira ya Taifa ya Maendeleo 2050" required></div>
+      <div style="max-width:220px"><label>Jina fupi (kwenye chanzo)</label><input type="text" name="short_title" maxlength="60" placeholder="Dira 2050" required></div>
     </div>
     <div class="row">
       <div style="max-width:160px"><label>Lugha</label><select name="language"><option value="sw">Kiswahili</option><option value="en">English</option></select></div>
       <div style="max-width:200px"><label>Tofauti ya kurasa</label><input type="number" name="page_offset" value="0" min="0" max="60"></div>
-      <div><label>Kiungo cha chanzo (hiari)</label><input type="url" name="source_url" placeholder="https://www.planning.go.tz/…"></div>
+      <div><label>Kiungo cha chanzo (hiari)</label><input type="url" name="source_url" maxlength="500" placeholder="https://www.planning.go.tz/…"></div>
     </div>
     <p class="muted" style="font-size:.85rem">“Tofauti ya kurasa”: kama ukurasa wa 10 wa PDF umeandikwa “7” chini, weka 3 — ili vyanzo vionyeshe namba za kurasa zilizochapishwa. Kwa TXT, andika <code>=== uk. 12 ===</code> mwanzoni mwa kila ukurasa.</p>
     <label>Maelezo (hiari)</label><textarea name="notes" rows="2"></textarea>
